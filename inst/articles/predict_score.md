@@ -241,14 +241,14 @@ head(stroke_quality |>
 
     ## # A tibble: 6 × 14
     ## # Groups:   date, hole, stroke [6]
-    ##   course       date       tees   hole   par gross stroke lie     club  yds_to_target yds_traveled on_target miss_direction shot_type
-    ##   <chr>        <date>     <chr> <int> <int> <int>  <int> <chr>   <chr>         <int>        <int> <chr>     <chr>          <chr>    
-    ## 1 Quarry Pines 2026-09-05 combo     1     5     5      1 tee     D               270          251 yes       on_target      tee      
-    ## 2 Quarry Pines 2026-09-05 combo     1     5     5      2 fairway 4               227          201 no        short          full     
-    ## 3 Quarry Pines 2026-09-05 combo     1     5     5      3 sand    LW               27           19 yes       on_target      gsbunker 
-    ## 4 Quarry Pines 2026-09-05 combo     2     4     4      1 tee     4               220          201 yes       on_target      tee      
-    ## 5 Quarry Pines 2026-09-05 combo     2     4     4      2 fairway SW               75           71 yes       on_target      full     
-    ## 6 Quarry Pines 2026-09-05 combo     3     4     6      1 tee     D               270          272 no        right          tee
+    ##   course     date       tees   hole   par gross stroke lie     club  yds_to_target yds_traveled on_target miss_direction shot_type
+    ##   <chr>      <date>     <chr> <int> <int> <int>  <int> <chr>   <chr>         <int>        <int> <chr>     <chr>          <chr>    
+    ## 1 Dell Urich 2026-09-13 combo     1     4     4      1 tee     D               270          300 yes       on_target      tee      
+    ## 2 Dell Urich 2026-09-13 combo     1     4     4      2 fairway SW               50           47 yes       on_target      chip     
+    ## 3 Dell Urich 2026-09-13 combo     2     3     4      1 tee     6               195          192 yes       on_target      tee      
+    ## 4 Dell Urich 2026-09-13 combo     3     5     5      1 tee     D               270          305 no        left           tee      
+    ## 5 Dell Urich 2026-09-13 combo     3     5     5      2 rough   3W              243          202 yes       on_target      full     
+    ## 6 Dell Urich 2026-09-13 combo     3     5     5      3 fairway GW               45           52 yes       on_target      chip
 
 ### Fit a LMER Model
 
