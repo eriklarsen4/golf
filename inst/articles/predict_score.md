@@ -241,14 +241,14 @@ head(stroke_quality |>
 
     ## # A tibble: 6 × 14
     ## # Groups:   date, hole, stroke [6]
-    ##   course    date       tees   hole   par gross stroke lie     club  yds_to_target yds_traveled on_target miss_direction shot_type
-    ##   <chr>     <date>     <chr> <int> <int> <int>  <int> <chr>   <chr>         <int>        <int> <chr>     <chr>          <chr>    
-    ## 1 Fred Enke 2026-08-23 white     1     4     4      1 tee     D               270          300 yes       on_target      tee      
-    ## 2 Fred Enke 2026-08-23 white     1     4     4      2 fairway SW               82           64 no        short          choked   
-    ## 3 Fred Enke 2026-08-23 white     1     4     4      3 fairway PW               18           19 yes       on_target      chip     
-    ## 4 Fred Enke 2026-08-23 white     2     5     7      1 tee     D               270          232 no        right          tee      
-    ## 5 Fred Enke 2026-08-23 white     2     5     7      2 rough   5               205           92 no        short          full     
-    ## 6 Fred Enke 2026-08-23 white     2     5     7      3 rough   8               173          176 no        left           full
+    ##   course         date       tees   hole   par gross stroke lie     club  yds_to_target yds_traveled on_target miss_direction shot_type
+    ##   <chr>          <date>     <chr> <int> <int> <int>  <int> <chr>   <chr>         <int>        <int> <chr>     <chr>          <chr>    
+    ## 1 Randolph North 2026-08-30 white     1     4     4      1 tee     D               270          277 no        left           tee      
+    ## 2 Randolph North 2026-08-30 white     1     4     4      2 sand    SW              103           79 no        short          full     
+    ## 3 Randolph North 2026-08-30 white     1     4     4      3 rough   GW               25           32 yes       on_target      chip     
+    ## 4 Randolph North 2026-08-30 white     2     4     7      1 tee     D               270          131 no        short          tee      
+    ## 5 Randolph North 2026-08-30 white     2     4     7      2 rough   5               214          145 no        short          full     
+    ## 6 Randolph North 2026-08-30 white     2     4     7      3 fairway SW               75           56 no        short          chip
 
 ### Fit a LMER Model
 

@@ -62,31 +62,30 @@ library(duckdb)
 ```{r Annotate the new data, include = T, message = F, warning = F, echo = T, eval = T}
 # required inputs to fill out the scorecard
 
-round_course <- 'Fred Enke'
-round_date <- '2026-08-23'
+round_course <- 'Randolph North'
+round_date <- '2026-08-30'
 round_tees <- 'white'
 
-hole_scores <- c(4, 7, 3, 5, 5, 3, 3, 5, 4,
-                 5, 6, 4, 5, 5, 3, 4, 5, 4)
+hole_scores <- c(4, 7, 6, 4, 5, 3, 5, 4, 4,
+                 4, 4, 5, 6, 5, 3, 5, 6, 6)
 
-FIRs <- c(1, 0, 0, 0, 1, 0, 0, 0, 1,
-          1, 0, 1, 0, 1, 0, 0, 0, 1)
+FIRs <- c(0, 0, 1, 0, 1, rep(0, 12), 1)
 
-GIRs <- c(0, 0, 1, 0, 0, 1, 1, 0, 1,
-          0, 0, 1, 0, 0, 1, 1, 1, 1) 
+GIRs <- c(0, 0, 0, 1, 0, 1, 0, 0, 1,
+          0, 1, rep(0, 4), 1, 0, 0) 
 
-putts_rec <- c(1, 1, 2, 2, 2, 2, 1, 1, 1,
-               2, 3, 1, 1, 1, 2, 2, 3, 2)
+putts_rec <- c(1, 3, 1, 2, 2, 2, 1, 2, 2,
+               1, 3, 2, 2, 2, 1, 2, 1, 2)
 
-chips_rec <- c(1, 2, 0, 0, 1, 0, 0, 1, 1,
-               1, 2, 1, 2, 1, 0, 0, 0, 0)
+chips_rec <- c(1, 0, 3, 0, 1, 0, 2, 1, 0,
+               1, 0, 1, 1, 0, 1, 0, 1, 1)
 
-penalties_rec <- c(0, 1, 0, 1, rep(0, 14))
+penalties_rec <- c(rep(0, 16), 1, 1)
 
-tee_clubs <- c('D', 'D', '8', 'D', '5', 'GW', '4', '5', 'D',
-               '5', '8', 'D', '4', '4', 'GW', '4', '3W', 'D')
+tee_clubs <- c('D', 'D', 'D', 'D', 'D', 'PW', 'D', '6', 'D',
+               'D', '7', 'D', 'D', 'D', '8', 'D', 'D', 'D')
 
-index <- 9.9
+index <- 9.3
 ```
 
 ### Specify Course and Tees
@@ -147,7 +146,7 @@ if ( DBI::dbGetQuery(conn = con, statement = paste0("SELECT DISTINCT date FROM r
 }
 ```
 
-```{r Update the players table in, include = T, message = F, warning = F, echo = F, eval = F}
+```{r Update the players table in, include = T, message = F, warning = F, echo = T, eval = F}
 con <- golf::get_db_connection()
 
 # if the logged data is newer than the last logged round in the 'rounds' table, 
@@ -204,7 +203,7 @@ if ( DBI::dbGetQuery(conn = con, statement = paste0("SELECT DISTINCT date FROM r
 }
 ```
 
-```{r Update the courses table in, include = T, message = F, warning = F, eval = F, echo = F}
+```{r Update the courses table in, include = T, message = F, warning = F, eval = T, echo = F}
 con <- golf::get_db_connection()
 
 # if the logged data is newer than the last logged round in the 'rounds' table, 
@@ -318,156 +317,156 @@ club_metrics_df <- golf::get_tracked_shots_data_shape(round_date = round_date) |
 ```{r Annotate the New Club Metrics, include = T, message = F, warning = F, echo = T, eval = T}
 # manually annotate from Garmin Golf App log
 club_choice <- c(
-  'D', 'SW', 'PW',
-  'D', '5', '8', 'GW', 'P',
-  '8',
-  'D', 'SW',
-  '5', 'GW', 'PW',
-  'GW',
-  '4', 'SW', 
-  '5', '4', 'SW', 'SW',
-  'D', '9', 'GW',
+  'D', 'SW', 'GW',
+  'D', '5', 'SW', 'GW',
+  'D', '5', 'GW', 'SW', 'P',
+  'D', 'PW',
+  'D', 'SW', 'SW',
+  'PW',
+  'D', '7', 'PW', 'PW',
+  '6', 'PW', 
+  'D', '9',
   
-  '5', 'GW', 'GW',
-  '8', 'SW', 'SW',
-  'D', '9', 'PW',
-  '4', 'GW', 'LW', 'P',
-  '4', '8', 'PW', 'P',
-  'GW',
-  '4', 'PW',
-  '3W', 'SW',
-  'D', 'GW'
+  'D', 'GW', 'GW',
+  '7',
+  'D', '7', 'PW',
+  'D', '8', 'SW', 'GW',
+  'D', '7', '4',
+  '8', 'GW',
+  'D', '6', 'GW',
+  'D', 'D', 'PW', 'LW',
+  'D', 'SW', 'SW'
 )
 
 dist_to_target <- c(
-  270, 82, 18,
-  270, 205, 173, 25, 12,
-  165,
-  270, 73,
-  205, 121, 12, 
-  120, 
-  220, 51,
-  205, 30, 50, 28,
-  270, 154, 48,
+  270, 103, 25,
+  270, 214, 75, 20, 
+  270, 210, 26, 19, 9,
+  270, 136, 
+  270, 117, 25,
+  137,
+  270, 30, 41, 20,
+  199, 38,
+  270, 159,
   
-  205, 127, 39,
-  163, 57, 35,
-  270, 162, 15,
-  220, 112, 36, 10,
-  220, 175, 140, 11,
-  119,
-  220, 149,
-  250, 106,
-  270, 127
+  270, 122, 30,
+  186, 
+  270, 108, 22,
+  270, 170, 76, 24,
+  270, 50, 134,
+  164, 27,
+  270, 221, 19,
+  270, 270, 136, 17,
+  270, 102, 59
 )
 
 yds <- c(
-  300, 64, 19,
-  232, 92, 176, 14, 12,
-  176,
-  236, 66,
-  202, 122, 13,
-  114,
-  218, 47,
-  211, 92, 63, 27,
-  298, 177, 46,
+  277, 79, 32,
+  131, 145, 56, 21,
+  307, 206, 45, 19, 6,
+  269, 140,
+  300, 93, 31,
+  131,
+  290, 26, 21, 16,
+  162, 44,
+  294, 167, 
   
-  206, 162, 50,
-  109, 41, 40,
-  300, 166, 13,
-  219, 147, 46, 10,
-  196, 189, 136, 11,
-  111,
-  215, 131, 
-  230, 102,
-  277, 118
+  286, 150, 26,
+  179,
+  293, 89, 25,
+  282, 95, 96, 28,
+  237, 44, 146,
+  168, 30,
+  250, 202, 20,
+  NA_real_, 227, 128, 9,
+  318, 43, 42
 )
 lie_type <- c(
-  'tee', 'fairway', 'fairway',
-  'tee', 'rough', 'rough', 'rough', 'fairway',
-  'tee',
+  'tee', 'sand', 'rough',
+  'tee', 'rough', 'fairway', 'fairway',
+  'tee', 'fairway', 'rough', 'rough', 'fairway',
   'tee', 'rough',
   'tee', 'fairway', 'rough',
   'tee',
-  'tee', 'rough',
   'tee', 'rough', 'rough', 'fairway',
-  'tee', 'fairway', 'rough',
+  'tee',' fairway',
+  'tee', 'rough',
   
-  'tee', 'fairway', 'rough',
   'tee', 'rough', 'fairway',
-  'tee', 'fairway', 'rough',
-  'tee', 'rough', 'rough', 'fairway',
-  'tee', 'fairway', 'fairway', 'fairway',
   'tee',
+  'tee', 'rough', 'fairway',
+  'tee', 'rough', 'fairway', 'rough',
+  'tee', 'rough', 'rough',
   'tee', 'rough',
-  'tee', 'rough',
-  'tee', 'fairway'
+  'tee', 'rough', 'fairway',
+  'tee', 'tee', 'fairway', 'sand',
+  'tee', 'fairway', 'rough'
 )
 
 target_status <- c(
-  'yes', 'no', 'yes',
-  'no', 'no', 'no', 'no', 'yes',
-  'yes',
-  'no', 'yes',
-  'yes', 'no', 'yes',
-  'yes',
-  'no', 'yes',
+  'no', 'no', 'yes',
   'no', 'no', 'no', 'yes',
+  'yes', 'no', 'no', 'no', 'yes',
+  'no', 'yes',
   'yes', 'no', 'yes',
+  'yes',
+  'no', 'no', 'no', 'yes',
+  'no', 'yes',
+  'no', 'yes',
   
-  'yes', 'no', 'yes',
-  'no', 'yes', 'yes',
-  'yes', 'no', 'yes',
-  'no', 'no', 'no', 'yes',
-  'yes', 'yes', 'no', 'yes',
+  'no', 'no', 'yes',
   'yes',
+  'no', 'yes', 'yes',
+  'no', 'no', 'no', 'yes',
+  'no', 'no', 'yes',
   'no', 'yes',
-  'no', 'yes',
-  'yes', 'yes'
+  'no', 'yes', 'yes',
+  'no', 'no', 'no', 'yes',
+  'yes', 'no', 'yes'
 )
 
 location <- c(
+  'left', 'short', 'on_target',
+  'short', 'short', 'short', 'on_target',
+  'on_target', 'left', 'long', 'short', 'on_target',
+  'right', 'on_target',
   'on_target', 'short', 'on_target',
-  'right', 'short', 'left', 'short', 'on_target',
   'on_target',
-  'right', 'on_target',
-  'on_target', 'long', 'on_target',
-  'on_target',
-  'right', 'on_target',
-  'right', 'long', 'short', 'on_target',
-  'on_target', 'long', 'on_target',
+  'left', 'short', 'short', 'on_target',
+  'short', 'on_target',
+  'left', 'on_target',
   
-  'on_target', 'long', 'on_target',
-  'short', 'on_target', 'on_target',
-  'on_target', 'right', 'on_target',
-  'left', 'long', 'long', 'on_target',
-  'on_target', 'on_target', 'left', 'on_target',
+  'right', 'long', 'on_target',
   'on_target',
-  'right', 'on_target',
-  'right', 'on_target',
-  'on_target', 'on_target'
+  'right', 'on_target', 'on_target',
+  'left', 'short', 'long', 'on_target',
+  'right', 'short', 'on_target',
+  'long', 'on_target',
+  'left', 'short', 'on_target',
+  'right', 'right', 'left', 'on_target',
+  'on_target', 'short', 'on_target'
 )
 
 type_of_shot <- c(
-  'tee', 'choked', 'chip',
-  'tee', 'full', 'full', 'chip', 'chip',
-  'tee',
-  'tee', 'choked',
-  'tee', 'choked', 'chip',
-  'tee',
-  'tee', 'chip',
-  'tee', 'punch', 'full', 'chip',
-  'tee', 'full', 'chip',
-  
-  'tee', 'full', 'chip',
-  'tee', 'punch', 'chip',
   'tee', 'full', 'chip',
   'tee', 'full', 'chip', 'chip',
-  'tee', 'full', 'full', 'chip',
+  'tee', 'full', 'chip', 'chip', 'chip',
+  'tee', 'full',
+  'tee', 'full', 'chip',
   'tee',
+  'tee', 'punch', 'chip', 'chip',
+  'tee', 'chip',
   'tee', 'full',
-  'tee', 'full',
-  'tee', 'full'
+  
+  'tee', 'full', 'chip',
+  'tee',
+  'tee', 'punch', 'chip',
+  'tee', 'full', 'full', 'chip',
+  'tee', 'punch', 'punch',
+  'tee', 'chip',
+  'tee', 'full', 'chip',
+  'tee', 'tee', 'full', 'gsbunker',
+  'tee', 'full', 'chip'
 )
 ```
 
