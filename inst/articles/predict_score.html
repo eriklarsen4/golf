@@ -679,14 +679,14 @@ head(stroke_quality |&gt;
        dplyr::arrange(desc(date)))</code></pre>
 <pre><code>## # A tibble: 6 × 14
 ## # Groups:   date, hole, stroke [6]
-##   course         date       tees   hole   par gross stroke lie     club  yds_to_target yds_traveled on_target miss_direction shot_type
-##   &lt;chr&gt;          &lt;date&gt;     &lt;chr&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt;  &lt;int&gt; &lt;chr&gt;   &lt;chr&gt;         &lt;int&gt;        &lt;int&gt; &lt;chr&gt;     &lt;chr&gt;          &lt;chr&gt;    
-## 1 Randolph North 2026-08-30 white     1     4     4      1 tee     D               270          277 no        left           tee      
-## 2 Randolph North 2026-08-30 white     1     4     4      2 sand    SW              103           79 no        short          full     
-## 3 Randolph North 2026-08-30 white     1     4     4      3 rough   GW               25           32 yes       on_target      chip     
-## 4 Randolph North 2026-08-30 white     2     4     7      1 tee     D               270          131 no        short          tee      
-## 5 Randolph North 2026-08-30 white     2     4     7      2 rough   5               214          145 no        short          full     
-## 6 Randolph North 2026-08-30 white     2     4     7      3 fairway SW               75           56 no        short          chip</code></pre>
+##   course       date       tees   hole   par gross stroke lie     club  yds_to_target yds_traveled on_target miss_direction shot_type
+##   &lt;chr&gt;        &lt;date&gt;     &lt;chr&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt;  &lt;int&gt; &lt;chr&gt;   &lt;chr&gt;         &lt;int&gt;        &lt;int&gt; &lt;chr&gt;     &lt;chr&gt;          &lt;chr&gt;    
+## 1 Quarry Pines 2026-09-05 combo     1     5     5      1 tee     D               270          251 yes       on_target      tee      
+## 2 Quarry Pines 2026-09-05 combo     1     5     5      2 fairway 4               227          201 no        short          full     
+## 3 Quarry Pines 2026-09-05 combo     1     5     5      3 sand    LW               27           19 yes       on_target      gsbunker 
+## 4 Quarry Pines 2026-09-05 combo     2     4     4      1 tee     4               220          201 yes       on_target      tee      
+## 5 Quarry Pines 2026-09-05 combo     2     4     4      2 fairway SW               75           71 yes       on_target      full     
+## 6 Quarry Pines 2026-09-05 combo     3     4     6      1 tee     D               270          272 no        right          tee</code></pre>
 </div>
 </div>
 <div id="fit-a-lmer-model" class="section level3 tabset tabset-pills tabset-fade">

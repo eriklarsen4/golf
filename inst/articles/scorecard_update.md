@@ -21,30 +21,32 @@ library(duckdb)
 ``` r
 # required inputs to fill out the scorecard
 
-round_course <- 'Randolph North'
-round_date <- '2026-08-30'
-round_tees <- 'white'
+round_course <- 'Quarry Pines'
+round_date <- '2026-09-05'
+round_tees <- 'combo'
 
-hole_scores <- c(4, 7, 6, 4, 5, 3, 5, 4, 4,
-                 4, 4, 5, 6, 5, 3, 5, 6, 6)
+hole_scores <- c(5, 4, 6, 4, 4, 3, 6, 3, 4,
+                 4, 5, 6, 5, 5, 2, 7, 4, 4)
 
-FIRs <- c(0, 0, 1, 0, 1, rep(0, 12), 1)
+FIRs <- c(1, 1, 0, 0, 1, 0, 0, 0, 0,
+          1, 0, 1, 0, 1, 0, 1, 0, 1)
 
-GIRs <- c(0, 0, 0, 1, 0, 1, 0, 0, 1,
-          0, 1, rep(0, 4), 1, 0, 0) 
+GIRs <- c(1, 1, 0, 1, 1, 0, 0, 0, 1,
+          1, 0, 0, 0, 0, 1, 0, 1, 1) 
 
-putts_rec <- c(1, 3, 1, 2, 2, 2, 1, 2, 2,
-               1, 3, 2, 2, 2, 1, 2, 1, 2)
+putts_rec <- c(rep(2, 5), 1, 2, 1, 2,
+               rep(2, 5), 1, 2, 3, 2)
 
-chips_rec <- c(1, 0, 3, 0, 1, 0, 2, 1, 0,
-               1, 0, 1, 1, 0, 1, 0, 1, 1)
+chips_rec <- c(1, 0, 1, 1, 0, 1, 0, 1, 1,
+               0, 1, 1, 0, 1, 0, 1, 0, 0)
 
-penalties_rec <- c(rep(0, 16), 1, 1)
+penalties_rec <- c(0, 0, 1, 0, 0, 0, 1, 0, 0,
+                   0, 1, 0, 1, 0, 0, 1, 0, 0)
 
-tee_clubs <- c('D', 'D', 'D', 'D', 'D', 'PW', 'D', '6', 'D',
-               'D', '7', 'D', 'D', 'D', '8', 'D', 'D', 'D')
+tee_clubs <- c('D', '4', 'D', 'D', 'D', '7', 'D', '8', '3W',
+               '6', '6', 'D', 'D', '4', 'SW', 'D', '8', '4')
 
-index <- 9.3
+index <- 9.4
 ```
 
 ### Specify Course and Tees
@@ -212,156 +214,156 @@ club_metrics_df <- golf::get_tracked_shots_data_shape(round_date = round_date) |
 ``` r
 # manually annotate from Garmin Golf App log
 club_choice <- c(
-  'D', 'SW', 'GW',
-  'D', '5', 'SW', 'GW',
-  'D', '5', 'GW', 'SW', 'P',
-  'D', 'PW',
-  'D', 'SW', 'SW',
-  'PW',
-  'D', '7', 'PW', 'PW',
-  '6', 'PW', 
-  'D', '9',
-  
+  'D', '4', 'LW',
+  '4', 'SW',
   'D', 'GW', 'GW',
-  '7',
-  'D', '7', 'PW',
-  'D', '8', 'SW', 'GW',
-  'D', '7', '4',
+  'D', 'GW',
+  'D', 'SW',
+  '7', 'PW',
+  'D', 'D', 'PW',
   '8', 'GW',
-  'D', '6', 'GW',
-  'D', 'D', 'PW', 'LW',
-  'D', 'SW', 'SW'
+  '3W', 'LW',
+  
+  '6', 'GW',
+  '6', 'PW',
+  'D', '3W', 'SW', 'GW',
+  'D', 'SW',
+  '4', 'SW', 'GW',
+  'SW',
+  '4', '4', '7', 'GW',
+  '8',
+  '4', 'SW'
 )
 
 dist_to_target <- c(
-  270, 103, 25,
-  270, 214, 75, 20, 
-  270, 210, 26, 19, 9,
-  270, 136, 
-  270, 117, 25,
-  137,
-  270, 30, 41, 20,
-  199, 38,
-  270, 159,
+  270, 227, 27,
+  220, 75,
+  270, 125, 30,
+  270, 20,
+  270, 106,
+  168, 23,
+  270, 270, 155,
+  164, 17,
+  250, 25,
   
-  270, 122, 30,
-  186, 
-  270, 108, 22,
-  270, 170, 76, 24,
-  270, 50, 134,
-  164, 27,
-  270, 221, 19,
-  270, 270, 136, 17,
-  270, 102, 59
+  195, 127,
+  190, 22,
+  270, 250, 70, 32,
+  270, 93,
+  220, 109, 11,
+  113,
+  220, 220, 179, 18, 
+  165,
+  220, 103
 )
 
 yds <- c(
-  277, 79, 32,
-  131, 145, 56, 21,
-  307, 206, 45, 19, 6,
-  269, 140,
-  300, 93, 31,
-  131,
-  290, 26, 21, 16,
-  162, 44,
-  294, 167, 
+  251, 201, 19,
+  201, 71,
+  272, 98, 35,
+  286, 17,
+  289, 118,
+  189, 21,
+  NA_real_, 321, 156,
+  148, 17,
+  244, 16,
   
-  286, 150, 26,
-  179,
-  293, 89, 25,
-  282, 95, 96, 28,
-  237, 44, 146,
-  168, 30,
-  250, 202, 20,
-  NA_real_, 227, 128, 9,
-  318, 43, 42
+  176, 131,
+  201, 21,
+  295, 188, 101, 38,
+  260, 96,
+  226, 104, 8,
+  115,
+  194, 167, 185, 29,
+  170,
+  204, 107
 )
 lie_type <- c(
-  'tee', 'sand', 'rough',
-  'tee', 'rough', 'fairway', 'fairway',
-  'tee', 'fairway', 'rough', 'rough', 'fairway',
+  'tee', 'fairway', 'sand',
+  'tee', 'fairway',
+  'tee', 'rough', 'rough',
+  'tee', 'rough',
+  'tee', 'fairway',
+  'tee', 'rough',
+  'tee', 'tee', 'rough',
+  'tee', 'fairway',
+  'tee', 'sand',
+  
+  'tee', 'rough',
+  'tee', 'rough',
+  'tee', 'fairway', 'fairway', 'rough',
   'tee', 'rough',
   'tee', 'fairway', 'rough',
   'tee',
-  'tee', 'rough', 'rough', 'fairway',
-  'tee',' fairway',
-  'tee', 'rough',
-  
-  'tee', 'rough', 'fairway',
+  'tee', 'fairway', 'fairway', 'rough',
   'tee',
-  'tee', 'rough', 'fairway',
-  'tee', 'rough', 'fairway', 'rough',
-  'tee', 'rough', 'rough',
-  'tee', 'rough',
-  'tee', 'rough', 'fairway',
-  'tee', 'tee', 'fairway', 'sand',
-  'tee', 'fairway', 'rough'
+  'tee', 'fairway'
 )
 
 target_status <- c(
+  'yes', 'no', 'yes',
+  'yes', 'yes',
   'no', 'no', 'yes',
-  'no', 'no', 'no', 'yes',
-  'yes', 'no', 'no', 'no', 'yes',
+  'no', 'yes',
+  'yes', 'yes',
+  'no', 'yes',
+  'no', 'no', 'yes',
+  'no', 'yes',
+  'no', 'yes',
+  
+  'no', 'yes',
+  'no', 'yes',
+  'yes', 'no', 'no', 'yes',
   'no', 'yes',
   'yes', 'no', 'yes',
   'yes',
-  'no', 'no', 'no', 'yes',
-  'no', 'yes',
-  'no', 'yes',
-  
-  'no', 'no', 'yes',
+  'yes', 'no', 'no', 'yes',
   'yes',
-  'no', 'yes', 'yes',
-  'no', 'no', 'no', 'yes',
-  'no', 'no', 'yes',
-  'no', 'yes',
-  'no', 'yes', 'yes',
-  'no', 'no', 'no', 'yes',
-  'yes', 'no', 'yes'
+  'yes', 'yes'
 )
 
 location <- c(
-  'left', 'short', 'on_target',
-  'short', 'short', 'short', 'on_target',
-  'on_target', 'left', 'long', 'short', 'on_target',
-  'right', 'on_target',
   'on_target', 'short', 'on_target',
-  'on_target',
-  'left', 'short', 'short', 'on_target',
-  'short', 'on_target',
-  'left', 'on_target',
-  
-  'right', 'long', 'on_target',
-  'on_target',
-  'right', 'on_target', 'on_target',
-  'left', 'short', 'long', 'on_target',
+  'on_target', 'on_target',
   'right', 'short', 'on_target',
+  'right', 'on_target',
+  'on_target', 'on_target',
   'long', 'on_target',
-  'left', 'short', 'on_target',
-  'right', 'right', 'left', 'on_target',
-  'on_target', 'short', 'on_target'
+  'left', 'left', 'on_target',
+  'short', 'on_target',
+  'short', 'on_target',
+  
+  'short', 'on_target',
+  'long', 'on_target',
+  'on_target', 'short', 'long', 'on_target',
+  'left', 'on_target',
+  'on_target', 'right', 'on_target',
+  'on_target',
+  'on_target', 'short', 'long', 'on_target',
+  'on_target',
+  'on_target', 'on_target'
 )
 
 type_of_shot <- c(
-  'tee', 'full', 'chip',
-  'tee', 'full', 'chip', 'chip',
-  'tee', 'full', 'chip', 'chip', 'chip',
+  'tee', 'full', 'gsbunker',
   'tee', 'full',
   'tee', 'full', 'chip',
-  'tee',
-  'tee', 'punch', 'chip', 'chip',
   'tee', 'chip',
   'tee', 'full',
+  'tee', 'chip',
+  'tee', 'tee', 'full',
+  'tee', 'chip',
+  'tee', 'gsbunker',
   
+  'tee', 'full',
+  'tee', 'chip',
+  'tee', 'full', 'choked', 'chip',
+  'tee', 'full',
   'tee', 'full', 'chip',
   'tee',
-  'tee', 'punch', 'chip',
   'tee', 'full', 'full', 'chip',
-  'tee', 'punch', 'punch',
-  'tee', 'chip',
-  'tee', 'full', 'chip',
-  'tee', 'tee', 'full', 'gsbunker',
-  'tee', 'full', 'chip'
+  'tee',
+  'tee', 'full'
 )
 ```
 
@@ -401,24 +403,24 @@ club_metrics_df |> dplyr::select(tracked_shots) |> dplyr::mutate(sum(tracked_sho
 ```
 
     ##    tracked_shots sum(tracked_shots)
-    ## 1              3                 52
-    ## 2              4                 52
-    ## 3              5                 52
-    ## 4              2                 52
-    ## 5              3                 52
-    ## 6              1                 52
-    ## 7              4                 52
-    ## 8              2                 52
-    ## 9              2                 52
-    ## 10             3                 52
-    ## 11             1                 52
-    ## 12             3                 52
-    ## 13             4                 52
-    ## 14             3                 52
-    ## 15             2                 52
-    ## 16             3                 52
-    ## 17             4                 52
-    ## 18             3                 52
+    ## 1              3                 42
+    ## 2              2                 42
+    ## 3              3                 42
+    ## 4              2                 42
+    ## 5              2                 42
+    ## 6              2                 42
+    ## 7              3                 42
+    ## 8              2                 42
+    ## 9              2                 42
+    ## 10             2                 42
+    ## 11             2                 42
+    ## 12             4                 42
+    ## 13             2                 42
+    ## 14             3                 42
+    ## 15             1                 42
+    ## 16             4                 42
+    ## 17             1                 42
+    ## 18             2                 42
 
 ``` r
 con <- golf::get_db_connection()
@@ -454,24 +456,24 @@ club_metrics_df |> dplyr::select(tracked_shots) |> dplyr::mutate(sum(tracked_sho
 ```
 
     ##    tracked_shots sum(tracked_shots)
-    ## 1              3                 52
-    ## 2              4                 52
-    ## 3              5                 52
-    ## 4              2                 52
-    ## 5              3                 52
-    ## 6              1                 52
-    ## 7              4                 52
-    ## 8              2                 52
-    ## 9              2                 52
-    ## 10             3                 52
-    ## 11             1                 52
-    ## 12             3                 52
-    ## 13             4                 52
-    ## 14             3                 52
-    ## 15             2                 52
-    ## 16             3                 52
-    ## 17             4                 52
-    ## 18             3                 52
+    ## 1              3                 42
+    ## 2              2                 42
+    ## 3              3                 42
+    ## 4              2                 42
+    ## 5              2                 42
+    ## 6              2                 42
+    ## 7              3                 42
+    ## 8              2                 42
+    ## 9              2                 42
+    ## 10             2                 42
+    ## 11             2                 42
+    ## 12             4                 42
+    ## 13             2                 42
+    ## 14             3                 42
+    ## 15             1                 42
+    ## 16             4                 42
+    ## 17             1                 42
+    ## 18             2                 42
 
 ### Update the Club Metrics Table
 
@@ -797,34 +799,34 @@ Yardage and accuracy for each club
     ## # Groups:   date [1]
     ##   date       club      n rd_min_yds_to_target rd_min_yds_traveled rd_min_yd_diff
     ##   <date>     <chr> <int>                <dbl>               <dbl>          <dbl>
-    ## 1 2026-08-30 4         1                  134                 146            -12
-    ## 2 2026-08-30 5         2                  210                 145              4
-    ## 3 2026-08-30 6         2                  199                 162             19
-    ## 4 2026-08-30 7         4                   30                  26              4
-    ## 5 2026-08-30 8         2                  164                  95             -4
-    ## 6 2026-08-30 9         1                  159                 167             -8
+    ## 1 2026-09-05 3W        2                  250                 188              6
+    ## 2 2026-09-05 4         6                  220                 167             -6
+    ## 3 2026-09-05 6         2                  190                 176            -11
+    ## 4 2026-09-05 7         2                  168                 185            -21
+    ## 5 2026-09-05 8         2                  164                 148             -5
+    ## 6 2026-09-05 D         8                  270                  NA             NA
 
     ## # A tibble: 6 × 6
     ## # Groups:   date [1]
     ##   date       club      n rd_max_yds_to_target rd_max_yds_traveled rd_max_yd_diff
     ##   <date>     <chr> <int>                <dbl>               <dbl>          <dbl>
-    ## 1 2026-08-30 4         1                  134                 146            -12
-    ## 2 2026-08-30 5         2                  214                 206             69
-    ## 3 2026-08-30 6         2                  221                 202             37
-    ## 4 2026-08-30 7         4                  186                 179             19
-    ## 5 2026-08-30 8         2                  170                 168             75
-    ## 6 2026-08-30 9         1                  159                 167             -8
+    ## 1 2026-09-05 3W        2                  250                 244             62
+    ## 2 2026-09-05 4         6                  227                 226             53
+    ## 3 2026-09-05 6         2                  195                 201             19
+    ## 4 2026-09-05 7         2                  179                 189             -6
+    ## 5 2026-09-05 8         2                  165                 170             16
+    ## 6 2026-09-05 D         8                  270                  NA             NA
 
     ## # A tibble: 6 × 10
     ## # Groups:   date [1]
     ##   date       club  `rd club strokes` miss_direction `rd club miss dir` rd_avg_yds_to_target rd_avg_yds_traveled rd_avg_yd_diff rd_avg_accuracy `rd club % miss direction`
     ##   <date>     <chr>             <int> <chr>                       <int>                <dbl>               <dbl>          <dbl>           <dbl>                      <dbl>
-    ## 1 2026-08-30 5                     2 left                            1                  212                176.           36.5               0                         50
-    ## 2 2026-08-30 5                     2 short                           1                  212                176.           36.5               0                         50
-    ## 3 2026-08-30 6                     2 short                           2                  210                182            28                50                        100
-    ## 4 2026-08-30 7                     1 on_target                       1                  186                179             7               100                        100
-    ## 5 2026-08-30 8                     2 long                            1                  167                132.           35.5               0                         50
-    ## 6 2026-08-30 8                     2 short                           1                  167                132.           35.5               0                         50
+    ## 1 2026-09-05 3W                    2 short                           2                 250                 216            34               0                        100  
+    ## 2 2026-09-05 4                     6 on_target                       4                 221.                199.           22.3            66.7                       66.7
+    ## 3 2026-09-05 4                     6 short                           2                 221.                199.           22.3            66.7                       33.3
+    ## 4 2026-09-05 6                     2 long                            1                 192.                188.            4               0                         50  
+    ## 5 2026-09-05 6                     2 short                           1                 192.                188.            4               0                         50  
+    ## 6 2026-09-05 7                     2 long                            2                 174.                187           -13.5             0                        100
 
 ## Plot Metric Summaries
 
