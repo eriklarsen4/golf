@@ -62,28 +62,29 @@ library(duckdb)
 ```{r Annotate the new data, include = T, message = F, warning = F, echo = T, eval = T}
 # required inputs to fill out the scorecard
 
-round_course <- 'Dell Urich'
-round_date <- '2026-09-13'
+round_course <- 'Randolph North'
+round_date <- '2026-09-19'
 round_tees <- 'combo'
 
-hole_scores <- c(4, 4, 5, 4, 3, 7, 4, 5, 3,
-                 5, 3, 5, 6, 5, 5, 8, 3, 6)
+hole_scores <- c(4, 5, 6, 4, 4, 3, 5, 5, 5,
+                 6, 3, 4, 5, 4, 4, 5, 5, 5)
 
-FIRs <- c(rep(0, 6), 1, rep(0, 10), 1)
+FIRs <- c(1, 1, rep(0, 6), 1,
+          rep(0, 3), 1, 1, rep(0, 4))
 
-GIRs <- c(rep(1, 4), 0, 0, 1, 0, 0,
-          0, 1, 1, 0, 0, 0, 0, 1, 0) 
+GIRs <- c(1, 0, 0, 1, 0, 1, 0, 0, 1,
+          rep(0,3), 1, 1, 0, 1, 1, 0) 
 
-putts_rec <- c(2, 3, 2, 2, 1, 2, 2, 2, 1,
-               2, 2, 3, 3, 2, 2, 2, 2, 2)
+putts_rec <- c(2, 2, 2, 2, 1, 2, 2, 3, 2,
+               3, 1, 1, 2, 2, 2, 2, 3, 2)
 
-chips_rec <- c(0, 0, 1, 1, 1, 2, 0, 1, 1,
-               1, 0, 0, 1, 1, 1, 3, 0, 2)
+chips_rec <- c(0, 1, 1, 0, 1, 0, 1, 1, 1,
+               1, 1, 1, 1, 0, 1, 1, 0, 0)
 
-penalties_rec <- c(rep(0, 15), 1, 0, 0)
+penalties_rec <- c(rep(0, 18))
 
-tee_clubs <- c('D', '6', 'D', 'D', '9', 'D', 'D', 'D', '8',
-               'D', '8', 'D', 'D', 'D', 'D', '4', 'PW', 'D')
+tee_clubs <- c('D', 'D', 'D', 'D', 'D', 'GW', 'D', '7', 'D',
+               'D', '7', 'D', 'D', 'D', '8', 'D', 'D', 'D')
 
 index <- 9.4
 ```
@@ -318,155 +319,155 @@ club_metrics_df <- golf::get_tracked_shots_data_shape(round_date = round_date) |
 # manually annotate from Garmin Golf App log
 club_choice <- c(
   'D', 'SW',
-  '6',
-  'D', '3W', 'GW',
-  'D', 'GW',
-  '9', 'P',
-  'D', '3W', 'SW', 'GW', 'PW',
-  'D', 'SW',
-  'D', '5', 'SW',
-  '8', 'SW',
+  'D', 'SW', 'PW',
+  'D', '4', '6', 'PW',
+  'D', '7', 
+  'D', '9', 'GW',
+  'GW',
+  'D', '4', 'GW',
+  '7', 'PW',
+  'D', '6', 'SW',
   
-  'D', 'PW', 'PW',
-  '8',
-  'D', '7',
-  'D', '5', '7',
-  'D', 'PW', 'SW',
-  'D', 'GW', 'PW',
-  '4', '5', 'GW', 'GW', 'LW',
-  'PW',
-  'D', '9', 'SW', 'GW'
+  'D', '4', 'SW',
+  '7', 'SW',
+  'D', '4', 'GW',
+  'D', '9', 'PW',
+  'D', 'PW',
+  '8', 'P',
+  'D', '3W', 'GW',
+  'D', 'PW',
+  'D', '7', 'SW'
 )
 
 dist_to_target <- c(
-  270, 50,
-  195, 
-  270, 243, 45,
-  270, 39,
-  149, 18,
-  270, 250, 85, 48, 9,
-  270, 64,
-  270, 205, 60,
-  171, 26,
+  270, 72,
+  270, 66, 7,
+  270, 150, 188, 35,
+  270, 171,
+  270, 146, 25,
+  143,
+  270, 98, 12,
+  161, 23,
+  270, 202, 28,
   
-  270, 134, 11,
-  177,
-  270, 116,
-  270, 211, 49,
-  270, 148, 32,
-  270, 131, 43,
-  220, 204, 10, 37, 18,
-  138, 
-  270, 154, 24, 14
+  270, 150, 36,
+  174, 27,
+  270, 169, 18,
+  270, 167, 17,
+  270, 132,
+  183, 17,
+  270, 259, 44,
+  270, 149,
+  270, 152, 112
 )
 
 yds <- c(
-  300, 47,
-  192,
-  305, 202, 52,
-  319, 33,
-  157, 13,
-  299, 177, 37, 57, 8,
-  308, 74,
-  157, 205, 67,
-  145, 24,
+  283, 77,
+  267, 63, 8,
+  273, 54, 221, 28,
+  266, 160,
+  262, 170, 19,
+  138,
+  294, 109, 8,
+  168, 16,
+  262, 179, 32,
   
-  241, 137, 9,
-  175,
-  256, 104,
-  268, 178, 49,
-  278, 120, 28,
-  275, 91, 31,
-  139, 161, 23, 53, 25,
-  141,
-  291, 163, 10, 12
+  255, 136, 39,
+  160, 18,
+  208, 158, 23,
+  317, 177, 28,
+  288, 138,
+  183, 12,
+  243, 215, 40,
+  239, 162,
+  268, 40, 105
 )
 lie_type <- c(
   'tee', 'fairway',
-  'tee',
-  'tee', 'rough', 'fairway',
-  'tee', 'rough',
-  'tee', 'fairway',
-  'tee', 'rough', 'fairway', 'fairway', 'rough',
-  'tee', 'fairway',
-  'tee', 'rough', 'fairway',
-  'tee', 'sand',
-  
-  'tee', 'rough', 'rough',
-  'tee',
+  'tee', 'fairway', 'rough',
+  'tee', 'rough', 'rough', 'rough',
   'tee', 'rough',
   'tee', 'rough', 'rough',
+  'tee',
   'tee', 'rough', 'rough',
+  'tee', 'rough',
   'tee', 'fairway', 'fairway',
-  'tee', 'rough', 'rough', 'rough', 'sand',
-  'tee',
-  'tee', 'fairway', 'rough', 'rough'
+  
+  'tee', 'rough', 'fairway',
+  'tee', 'rough',
+  'tee', 'rough', 'fairway',
+  'tee', 'fairway', 'rough',
+  'tee', 'fairway',
+  'tee', 'fairway',
+  'tee', 'rough', 'fairway',
+  'tee', 'rough',
+  'tee', 'rough', 'rough'
 )
 
 target_status <- c(
   'yes', 'yes',
+  'yes', 'no', 'yes',
+  'no', 'no', 'no', 'yes',
+  'no', 'yes',
+  'no', 'no', 'yes',
   'yes',
-  'no', 'yes', 'yes',
+  'no', 'no', 'yes',
   'no', 'yes',
-  'no', 'yes',
-  'no', 'no', 'no', 'no', 'yes',
-  'yes', 'yes',
-  'no', 'yes', 'yes',
-  'no', 'yes',
+  'yes', 'no', 'yes',
   
-  'no', 'no', 'yes',
-  'yes',
+  'no', 'yes', 'yes',
   'no', 'yes',
-  'no', 'no', 'yes',
-  'no', 'no', 'yes',
-  'no', 'no', 'yes',
-  'no', 'no', 'no', 'no', 'yes',
-  'yes',
-  'yes', 'no', 'no', 'yes'
+  'no', 'yes', 'yes',
+  'yes', 'no', 'yes',
+  'yes', 'yes',
+  'no', 'yes',
+  'yes', 'no', 'yes',
+  'no', 'yes',
+  'no', 'no', 'yes'
 )
 
 location <- c(
   'on_target', 'on_target',
-  'on_target',
-  'left', 'on_target', 'on_target',
-  'long', 'on_target',
-  'long', 'on_target',
-  'right', 'right', 'short', 'long', 'on_target',
-  'on_target', 'on_target',
-  'left', 'on_target', 'on_target',
-  'short', 'on_target',
-  
-  'right', 'left', 'on_target',
-  'on_target',
+  'on_target', 'short', 'on_target',
+  'right', 'short', 'long', 'on_target',
   'right', 'on_target',
-  'right', 'right', 'on_target',
-  'right', 'short', 'on_target',
-  'right', 'short', 'on_target',
-  'short', 'left', 'short', 'long', 'on_target',
+  'right', 'long', 'on_target',
   'on_target',
-  'on_target', 'right', 'short', 'on_target'
+  'left', 'long', 'on_target',
+  'right', 'on_target',
+  'on_target', 'short', 'on_target',
+  
+  'right', 'on_target', 'on_target',
+  'right', 'on_target',
+  'left', 'on_target', 'on_target',
+  'on_target', 'long', 'on_target',
+  'on_target', 'on_target',
+  'long', 'on_target',
+  'on_target', 'short', 'on_target',
+  'right', 'on_target',
+  'right', 'short', 'on_target'
 )
 
 type_of_shot <- c(
-  'tee', 'chip',
-  'tee',
-  'tee', 'full', 'chip',
-  'tee', 'chip',
-  'tee', 'chip',
-  'tee', 'full', 'choked', 'choked', 'chip',
   'tee', 'choked',
-  'tee', 'full', 'choked',
-  'tee', 'gsbunker',
+  'tee', 'choked', 'chip',
+  'tee', 'punch', 'full', 'chip',
+  'tee', 'full',
+  'tee', 'full', 'chip',
+  'tee',
+  'tee', 'punch', 'chip',
+  'tee', 'chip',
+  'tee', 'full', 'chip',
   
+  'tee', 'punch', 'chip',
+  'tee', 'chip',
+  'tee', 'punch', 'chip',
   'tee', 'full', 'chip',
-  'tee',
-  'tee', 'punch',
+  'tee', 'full',
+  'tee', 'chip',
   'tee', 'full', 'chip',
-  'tee', 'full', 'chip',
-  'tee', 'full', 'chip',
-  'tee', 'full', 'punch', 'punch', 'gsbunker',
-  'tee',
-  'tee', 'full', 'chip', 'chip'
+  'tee', 'choked',
+  'tee', 'full', 'full'
 )
 ```
 
