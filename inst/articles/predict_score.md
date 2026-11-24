@@ -241,14 +241,14 @@ head(stroke_quality |>
 
     ## # A tibble: 6 × 14
     ## # Groups:   date, hole, stroke [6]
-    ##   course         date       tees   hole   par gross stroke lie     club  yds_to_target yds_traveled on_target miss_direction shot_type
-    ##   <chr>          <date>     <chr> <int> <int> <int>  <int> <chr>   <chr>         <int>        <int> <chr>     <chr>          <chr>    
-    ## 1 Randolph North 2026-09-19 combo     1     4     4      1 tee     D               270          283 yes       on_target      tee      
-    ## 2 Randolph North 2026-09-19 combo     1     4     4      2 fairway SW               72           77 yes       on_target      choked   
-    ## 3 Randolph North 2026-09-19 combo     2     4     5      1 tee     D               270          267 yes       on_target      tee      
-    ## 4 Randolph North 2026-09-19 combo     2     4     5      2 fairway SW               66           63 no        short          choked   
-    ## 5 Randolph North 2026-09-19 combo     2     4     5      3 rough   PW                7            8 yes       on_target      chip     
-    ## 6 Randolph North 2026-09-19 combo     3     5     6      1 tee     D               270          273 no        right          tee
+    ##   course         date       tees   hole   par gross stroke lie   club  yds_to_target yds_traveled on_target miss_direction shot_type
+    ##   <chr>          <date>     <chr> <int> <int> <int>  <int> <chr> <chr>         <int>        <int> <chr>     <chr>          <chr>    
+    ## 1 Randolph North 2026-09-27 combo     1     4     5      1 tee   D               270          190 no        left           tee      
+    ## 2 Randolph North 2026-09-27 combo     1     4     5      2 rough 5               173           96 no        short          punch    
+    ## 3 Randolph North 2026-09-27 combo     1     4     5      3 rough SW               77           66 yes       on_target      chip     
+    ## 4 Randolph North 2026-09-27 combo     2     4     4      1 tee   D               270          265 no        left           tee      
+    ## 5 Randolph North 2026-09-27 combo     2     4     4      2 rough SW               88          108 no        long           full     
+    ## 6 Randolph North 2026-09-27 combo     2     4     4      3 rough SW               22           22 yes       on_target      chip
 
 ### Fit a LMER Model
 
