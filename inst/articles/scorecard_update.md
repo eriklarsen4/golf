@@ -21,30 +21,30 @@ library(duckdb)
 ``` r
 # required inputs to fill out the scorecard
 
-round_course <- 'Fred Enke'
-round_date <- '2026-11-15'
-round_tees <- 'white'
+round_course <- 'Quarry Pines'
+round_date <- '2026-10-31'
+round_tees <- 'combo'
 
-hole_scores <- c(4, 6, 4, 4, 6, 3, 6, 4, 6,
-                 3, 4, 5, 6, 7, 3, 5, 7, 6)
+hole_scores <- c(8, 5, 5, 4, 4, 4, 7, 3, 4,
+                 5, 3, 7, 6, 5, 4, 7, 4, 4)
 
-FIRs <- c(1, 0, 0, 0, 1, 0, 0, 0, 0,
-          1, 0, 0, 1, 0, 0, 1, 0, 0)
+FIRs <- c(0, 1, rep(0, 6), 1,
+          rep(0, 8), 1)
 
-GIRs <- c(1, rep(0, 4), 1, 0, 0, 0,
-          1, 0, 1, 0, 0, 1, 0, 0, 0) 
+GIRs <- c(0, 1, 0, 1, 0, 0, 0, 1, 1,
+          0, 1, 0, 0, 0, 0, 0, 1, 1) 
 
-putts_rec <- c(2, 2, 2, 2, 3, 2, 2, 1, 2,
-               1, 2, 2, 2, 1, 2, 2, 1, 2)
+putts_rec <- c(2, 3, 2, 2, 1, 2, 2, 2, 3,
+               2, 2, 2, 3, 2, 1, 2, 3, 2)
 
-chips_rec <- c(rep(0, 4), 1, 0, 1, 1, 1,
-               0, 1, 0, 2, 2, 0, 1, 2, 1)
+chips_rec <- c(1, 0, 1, 0, 1, 1, 2, 0, 0,
+               2, 0, 0, 0, 1, 1, 1, 0, 0)
 
-penalties_rec <- c(0, 1, rep(0,6), 1,
-                   rep(0, 4), 1, 0, 0, 2, 0)
+penalties_rec <- c(1, rep(0, 5), 1, 0, 0,
+                   0, 0, 1, 1, 0, 0, 1, 0, 0)
 
-tee_clubs <- c('D', 'D', '8', 'D', '7', 'GW', '5', '5', 'D',
-               '5', '7', 'D', '5', '5', 'SW', '5', '3W', 'D')
+tee_clubs <- c('D', '4', 'D', 'D', 'D', '7', 'D', '7', 'D',
+               'D', '6', 'D', 'D', '4', 'SW', 'D', '7', 'D')
 
 index <- 9.4
 ```
@@ -214,156 +214,101 @@ club_metrics_df <- golf::get_tracked_shots_data_shape(round_date = round_date) |
 ``` r
 # manually annotate from Garmin Golf App log
 club_choice <- c(
+  'D', '5', '6', 'PW', 'SW', 'SW',
+  '4', 'SW',
+  'D', 'PW', 'SW',
   'D', 'GW',
-  'D', '5', 'SW',
-  '8', 'SW', 
-  'D', 'GW',
-  '7', '6', 'GW',
-  'GW',
-  '5', '7', 'SW', 'SW',
-  '5', '6', 'PW',
-  'D', '6', 'SW',
+  'D', 'SW',
+  '7', 'SW', 
+  'D', '4', 'SW', 'PW',
+  '7',
+  'D',
   
-  '5', 'GW',
-  '7', 'LW',
-  'D', '5', 'SW',
-  '5', 'GW', 'SW', 'GW',
-  '5', '5', 'GW', 'SW', 'PW',
-  'SW',
-  '5', 'PW', 'SW',
-  '3W', 'GW', 'GW', 'PW',
-  'D', '4', 'SW', 'PW'
+  'D', 'SW', 'GW',
+  '6',
+  'D', 'D', '3W', 'SW',
+  'D', '7',
+  'SW', 'GW',
+  'D', 'D', '5', 'SW',
+  '7',
+  'D', 'SW'
 )
 
 dist_to_target <- c(
-  270, 124,
-  270, 205, 54,
-  163, 103,
-  270, 55,
-  180, 180, 13,
-  122,
-  205, 50, 43, 23,
-  205, 194, 10,
-  270, 198, 41,
   
-  205, 131,
-  174, 12,
-  270, 180, 54,
-  205, 120, 21, 13,
-  205, 205, 134, 54, 14,
-  118,
-  205, 165, 55,
-  250, 131, 46, 30,
-  270, 30, 107, 28 
 )
 
 yds <- c(
-  258, 112,
-  224, 217, 55,
-  60, 92,
-  256, 74,
-  131, 181, 18,
-  127,
-  194, 73, 65, 19,
-  191, 200, 12,
-  282, 212, 48,
   
-  213, 131,
-  168, 17,
-  276, 163, 68,
-  192, 101, 34, 14,
-  156, 252, 85, 72, 14,
-  119, 
-  201, 111, 45,
-  210, 175, 16, 30,
-  262, 26, 135, 17
 )
 lie_type <- c(
-  'tee', 'fairway',
-  'tee', 'rough', 'rough',
-  'tee', 'rough',
-  'tee', 'rough',
-  'tee', 'fairway', 'rough',
-  'tee',
-  'tee', 'rough', 'rough', 'rough',
-  'tee', 'rough', 'rough',
-  'tee', 'rough', 'rough',
   
-  'tee', 'fairway',
-  'tee', 'sand',
-  'tee', 'rough', 'fairway',
-  'tee', 'fairway', 'rough', 'rough',
-  'tee', 'rough', 'fairway', 'rough', 'rough',
-  'tee',
-  'tee', 'fairway', 'rough',
-  'tee', 'rough', 'rough', 'rough',
-  'tee', 'rough', 'fairway', 'fairway'
 )
 
 target_status <- c(
+  rep('no', 5), 'yes',
   'yes', 'yes',
   'no', 'no', 'yes',
   'no', 'yes',
   'no', 'yes',
-  'yes', 'no', 'yes',
+  'no', 'yes',
+  'no', 'yes', 'no', 'yes',
   'yes',
-  'no', 'no', 'no', 'yes',
-  'no', 'no', 'yes',
-  'no', 'no', 'yes',
+  'yes',
   
-  'yes', 'yes',
-  'no', 'yes',
-  'no', 'yes', 'yes',
-  'yes', 'no', 'no', 'yes',
-  'no', 'no', 'no', 'no', 'yes',
+  'no', 'no', 'yes',
   'yes',
-  'yes', 'no', 'yes',
-  'no', 'no', 'no', 'yes',
-  'no', 'yes', 'no', 'yes'
+  'no', 'yes', 'no', 'yes',
+  'no', 'yes',
+  'no', 'no', 'yes',
+  'no', 'yes',
+  'no', 'yes', 'no', 'yes',
+  'yes',
+  'yes', 'yes'
 )
 
 location <- c(
-  'on_target', 'no_target',
-  'right', 'long', 'on_target',
-  'short', 'on_target',
-  'right', 'on_target',
-  'on_target', 'right', 'on_target',
-  'on_target',
-  'short', 'right', 'long', 'on_target',
-  'left', 'right', 'on_target',
-  'left', 'long', 'on_target',
-  
+  'right', 'short', 'short', 'long', 'short', 'on_target',
   'on_target', 'on_target',
-  'short', 'on_target',
-  'right', 'on_target', 'on_target',
-  'on_target', 'short', 'long', 'on_target',
-  'short', 'right', 'short', 'long', 'on_target',
+  'right', 'long', 'on_target',
+  'left', 'on_target',
+  'left', 'on_target',
+  'left', 'on_target',
+  'left', 'left', 'on_target', 'long', 'on_target',
   'on_target',
-  'on_target', 'short', 'on_target',
-  'right', 'long', 'short', 'on_target',
-  'left', 'on_target', 'long', 'on_target'
+  'on_target',
+  
+  'left', 'long', 'on_target',
+  'on_target',
+  'right', 'on_target', 'on_target', 'on_target',
+  'left', 'on_target',
+  'short', 'short', 'on_target',
+  'long', 'on_target',
+  'left', 'on_target', 'short', 'on_target',
+  'on_target',
+  'on_target', 'on_target'
 )
 
 type_of_shot <- c(
+  'tee', 'full', 'full', 'full', 'chip', 'chip',
   'tee', 'choked',
   'tee', 'full', 'chip',
-  'tee', 'full',
-  'tee', 'punch',
-  'tee', 'full', 'chip',
+  'tee', 'chip',
+  'tee', 'choked',
+  'tee', 'chip',
+  'tee', 'tee', 'full', 'chip', 'chip',
   'tee',
-  'tee', 'punch', 'chip', 'chip',
-  'tee', 'full', 'chip',
-  'tee', 'full', 'chip',
+  'tee',
   
-  'tee', 'full',
-  'tee', 'gsbunker',
-  'tee', 'choked', 'chip',
-  'tee', 'full', 'chip', 'chip',
-  'tee', 'full', 'full', 'chip', 'chip',
+  'tee', 'chip', 'chip',
   'tee',
+  'tee', 'tee', 'full', 'choked',
+  'tee', 'full',
   'tee', 'full', 'chip',
-  'tee', 'full', 'chip', 'chip',
-  'tee', 'punch', 'full', 'chip'
+  'tee', 'chip',
+  'tee', 'tee', 'full', 'chip',
+  'tee',
+  'tee', 'choked'
 )
 ```
 
@@ -402,25 +347,8 @@ if ( DBI::dbGetQuery(conn = con, statement = paste0("SELECT DISTINCT date FROM c
 club_metrics_df |> dplyr::select(tracked_shots) |> dplyr::mutate(sum(tracked_shots))
 ```
 
-    ##    tracked_shots sum(tracked_shots)
-    ## 1              2                 51
-    ## 2              3                 51
-    ## 3              2                 51
-    ## 4              2                 51
-    ## 5              3                 51
-    ## 6              1                 51
-    ## 7              4                 51
-    ## 8              3                 51
-    ## 9              3                 51
-    ## 10             2                 51
-    ## 11             2                 51
-    ## 12             3                 51
-    ## 13             4                 51
-    ## 14             5                 51
-    ## 15             1                 51
-    ## 16             3                 51
-    ## 17             4                 51
-    ## 18             4                 51
+    ## [1] tracked_shots      sum(tracked_shots)
+    ## <0 rows> (or 0-length row.names)
 
 ``` r
 con <- golf::get_db_connection()
@@ -455,25 +383,8 @@ if ( DBI::dbGetQuery(conn = con, statement = paste0("SELECT DISTINCT date FROM c
 club_metrics_df |> dplyr::select(tracked_shots) |> dplyr::mutate(sum(tracked_shots))
 ```
 
-    ##    tracked_shots sum(tracked_shots)
-    ## 1              2                 51
-    ## 2              3                 51
-    ## 3              2                 51
-    ## 4              2                 51
-    ## 5              3                 51
-    ## 6              1                 51
-    ## 7              4                 51
-    ## 8              3                 51
-    ## 9              3                 51
-    ## 10             2                 51
-    ## 11             2                 51
-    ## 12             3                 51
-    ## 13             4                 51
-    ## 14             5                 51
-    ## 15             1                 51
-    ## 16             3                 51
-    ## 17             4                 51
-    ## 18             4                 51
+    ## [1] tracked_shots      sum(tracked_shots)
+    ## <0 rows> (or 0-length row.names)
 
 ### Update the Club Metrics Table
 
