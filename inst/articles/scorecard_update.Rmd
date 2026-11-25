@@ -62,29 +62,30 @@ library(duckdb)
 ```{r Annotate the new data, include = T, message = F, warning = F, echo = T, eval = T}
 # required inputs to fill out the scorecard
 
-round_course <- 'Silverbell'
-round_date <- '2026-10-18'
+round_course <- 'Fred Enke'
+round_date <- '2026-11-15'
 round_tees <- 'white'
 
-hole_scores <- c(6, 5, 4, 5, 5, 3, 6, 7, 3,
-                 4, 4, 3, 5, 4, 5, 5, 6, 6)
+hole_scores <- c(4, 6, 4, 4, 6, 3, 6, 4, 6,
+                 3, 4, 5, 6, 7, 3, 5, 7, 6)
 
-FIRs <- c(rep(0, 10),
-          1, 0, 1, 0, 1, 0, 0, 0)
+FIRs <- c(1, 0, 0, 0, 1, 0, 0, 0, 0,
+          1, 0, 0, 1, 0, 0, 1, 0, 0)
 
-GIRs <- c(0, 1, rep(0,3), 1, 0, 0, 1,
-          0, 0, 1, 0, 1, 1, 0, 0, 1) 
+GIRs <- c(1, rep(0, 4), 1, 0, 0, 0,
+          1, 0, 1, 0, 0, 1, 0, 0, 0) 
 
-putts_rec <- c(1, 2, 2, 2, 2, 2, 2, 2, 2,
-               1, 1, 2, 2, 2, 3, 3, 2, 3)
+putts_rec <- c(2, 2, 2, 2, 3, 2, 2, 1, 2,
+               1, 2, 2, 2, 1, 2, 2, 1, 2)
 
-chips_rec <- c(1, 0, 1, 1, 1, 0, 1, 2, 0,
-               1, 1, 0, 0, 0, 0, 1, 1, 0)
+chips_rec <- c(rep(0, 4), 1, 0, 1, 1, 1,
+               0, 1, 0, 2, 2, 0, 1, 2, 1)
 
-penalties_rec <- c(1, rep(0, 6), 1, 0,
-                   rep(0, 7), 1, 0)
+penalties_rec <- c(0, 1, rep(0,6), 1,
+                   rep(0, 4), 1, 0, 0, 2, 0)
 
-tee_clubs <- c(rep('NA', 18))
+tee_clubs <- c('D', 'D', '8', 'D', '7', 'GW', '5', '5', 'D',
+               '5', '7', 'D', '5', '5', 'SW', '5', '3W', 'D')
 
 index <- 9.4
 ```
@@ -318,30 +319,156 @@ club_metrics_df <- golf::get_tracked_shots_data_shape(round_date = round_date) |
 ```{r Annotate the New Club Metrics, include = T, message = F, warning = F, echo = T, eval = T}
 # manually annotate from Garmin Golf App log
 club_choice <- c(
-  rep('NA', 47)
+  'D', 'GW',
+  'D', '5', 'SW',
+  '8', 'SW', 
+  'D', 'GW',
+  '7', '6', 'GW',
+  'GW',
+  '5', '7', 'SW', 'SW',
+  '5', '6', 'PW',
+  'D', '6', 'SW',
+  
+  '5', 'GW',
+  '7', 'LW',
+  'D', '5', 'SW',
+  '5', 'GW', 'SW', 'GW',
+  '5', '5', 'GW', 'SW', 'PW',
+  'SW',
+  '5', 'PW', 'SW',
+  '3W', 'GW', 'GW', 'PW',
+  'D', '4', 'SW', 'PW'
 )
 
 dist_to_target <- c(
-  rep(NA_real_, 47)
+  270, 124,
+  270, 205, 54,
+  163, 103,
+  270, 55,
+  180, 180, 13,
+  122,
+  205, 50, 43, 23,
+  205, 194, 10,
+  270, 198, 41,
+  
+  205, 131,
+  174, 12,
+  270, 180, 54,
+  205, 120, 21, 13,
+  205, 205, 134, 54, 14,
+  118,
+  205, 165, 55,
+  250, 131, 46, 30,
+  270, 30, 107, 28 
 )
 
 yds <- c(
-  rep(NA_real_, 47)
+  258, 112,
+  224, 217, 55,
+  60, 92,
+  256, 74,
+  131, 181, 18,
+  127,
+  194, 73, 65, 19,
+  191, 200, 12,
+  282, 212, 48,
+  
+  213, 131,
+  168, 17,
+  276, 163, 68,
+  192, 101, 34, 14,
+  156, 252, 85, 72, 14,
+  119, 
+  201, 111, 45,
+  210, 175, 16, 30,
+  262, 26, 135, 17
 )
 lie_type <- c(
-  rep("NA", 47)
+  'tee', 'fairway',
+  'tee', 'rough', 'rough',
+  'tee', 'rough',
+  'tee', 'rough',
+  'tee', 'fairway', 'rough',
+  'tee',
+  'tee', 'rough', 'rough', 'rough',
+  'tee', 'rough', 'rough',
+  'tee', 'rough', 'rough',
+  
+  'tee', 'fairway',
+  'tee', 'sand',
+  'tee', 'rough', 'fairway',
+  'tee', 'fairway', 'rough', 'rough',
+  'tee', 'rough', 'fairway', 'rough', 'rough',
+  'tee',
+  'tee', 'fairway', 'rough',
+  'tee', 'rough', 'rough', 'rough',
+  'tee', 'rough', 'fairway', 'fairway'
 )
 
 target_status <- c(
-  rep('NA', 47)
+  'yes', 'yes',
+  'no', 'no', 'yes',
+  'no', 'yes',
+  'no', 'yes',
+  'yes', 'no', 'yes',
+  'yes',
+  'no', 'no', 'no', 'yes',
+  'no', 'no', 'yes',
+  'no', 'no', 'yes',
+  
+  'yes', 'yes',
+  'no', 'yes',
+  'no', 'yes', 'yes',
+  'yes', 'no', 'no', 'yes',
+  'no', 'no', 'no', 'no', 'yes',
+  'yes',
+  'yes', 'no', 'yes',
+  'no', 'no', 'no', 'yes',
+  'no', 'yes', 'no', 'yes'
 )
 
 location <- c(
-  rep('NA', 47)
+  'on_target', 'no_target',
+  'right', 'long', 'on_target',
+  'short', 'on_target',
+  'right', 'on_target',
+  'on_target', 'right', 'on_target',
+  'on_target',
+  'short', 'right', 'long', 'on_target',
+  'left', 'right', 'on_target',
+  'left', 'long', 'on_target',
+  
+  'on_target', 'on_target',
+  'short', 'on_target',
+  'right', 'on_target', 'on_target',
+  'on_target', 'short', 'long', 'on_target',
+  'short', 'right', 'short', 'long', 'on_target',
+  'on_target',
+  'on_target', 'short', 'on_target',
+  'right', 'long', 'short', 'on_target',
+  'left', 'on_target', 'long', 'on_target'
 )
 
 type_of_shot <- c(
-  rep('NA', 47)
+  'tee', 'choked',
+  'tee', 'full', 'chip',
+  'tee', 'full',
+  'tee', 'punch',
+  'tee', 'full', 'chip',
+  'tee',
+  'tee', 'punch', 'chip', 'chip',
+  'tee', 'full', 'chip',
+  'tee', 'full', 'chip',
+  
+  'tee', 'full',
+  'tee', 'gsbunker',
+  'tee', 'choked', 'chip',
+  'tee', 'full', 'chip', 'chip',
+  'tee', 'full', 'full', 'chip', 'chip',
+  'tee',
+  'tee', 'full', 'chip',
+  'tee', 'full', 'chip', 'chip',
+  'tee', 'punch', 'full', 'chip'
 )
 ```
 

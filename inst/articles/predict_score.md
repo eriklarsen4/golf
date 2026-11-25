@@ -241,14 +241,14 @@ head(stroke_quality |>
 
     ## # A tibble: 6 × 14
     ## # Groups:   date, hole, stroke [6]
-    ##   course     date       tees   hole   par gross stroke lie   club  yds_to_target yds_traveled on_target miss_direction shot_type
-    ##   <chr>      <date>     <chr> <int> <int> <int>  <int> <chr> <chr>         <int>        <int> <chr>     <chr>          <chr>    
-    ## 1 Silverbell 2026-10-18 white     1     4     6      1 NA    NA               NA           NA NA        NA             NA       
-    ## 2 Silverbell 2026-10-18 white     1     4     6      2 NA    NA               NA           NA NA        NA             NA       
-    ## 3 Silverbell 2026-10-18 white     1     4     6      3 NA    NA               NA           NA NA        NA             NA       
-    ## 4 Silverbell 2026-10-18 white     1     4     6      4 NA    NA               NA           NA NA        NA             NA       
-    ## 5 Silverbell 2026-10-18 white     2     5     5      1 NA    NA               NA           NA NA        NA             NA       
-    ## 6 Silverbell 2026-10-18 white     2     5     5      2 NA    NA               NA           NA NA        NA             NA
+    ##   course    date       tees   hole   par gross stroke lie     club  yds_to_target yds_traveled on_target miss_direction shot_type
+    ##   <chr>     <date>     <chr> <int> <int> <int>  <int> <chr>   <chr>         <int>        <int> <chr>     <chr>          <chr>    
+    ## 1 Fred Enke 2026-11-15 white     1     4     4      1 tee     D               270          258 yes       on_target      tee      
+    ## 2 Fred Enke 2026-11-15 white     1     4     4      2 fairway GW              124          112 yes       no_target      choked   
+    ## 3 Fred Enke 2026-11-15 white     2     5     6      1 tee     D               270          224 no        right          tee      
+    ## 4 Fred Enke 2026-11-15 white     2     5     6      2 rough   5               205          217 no        long           full     
+    ## 5 Fred Enke 2026-11-15 white     2     5     6      3 rough   SW               54           55 yes       on_target      chip     
+    ## 6 Fred Enke 2026-11-15 white     3     3     4      1 tee     8               163           60 no        short          tee
 
 ### Fit a LMER Model
 
