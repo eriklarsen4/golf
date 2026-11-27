@@ -103,14 +103,14 @@ head(scoring_metrics |>
 
     ## # A tibble: 6 × 7
     ## # Groups:   GHIN, date, date_course, course_rating [6]
-    ##   GHIN     date       date_course                        course_rating `Handicap Index` `Gross Score` `Net Score`
-    ##   <chr>    <date>     <chr>                                      <dbl>            <dbl>         <dbl>       <dbl>
-    ## 1 10526424 2026-08-23 "2026-08-23\nFred Enke\n9.9"                68.6              9.9            80          73
-    ## 2 10526424 2026-08-16 "2026-08-16\nDell Urich\n9.9"               68.5              9.9            78          70
-    ## 3 10526424 2026-08-02 "2026-08-02\nRandolph North\n9.8"           69.8              9.8            82          74
-    ## 4 10526424 2026-07-31 "2026-07-31\nSilverbell\n9.8"               68.9              9.8            82          73
-    ## 5 10526424 2026-07-26 "2026-07-26\nRandolph North\n10.2"          69.8             10.2            80          72
-    ## 6 10526424 2026-07-12 "2026-07-12\nDell Urich\n10.2"              67.8             10.2            85          77
+    ##   GHIN     date       date_course                       course_rating `Handicap Index` `Gross Score` `Net Score`
+    ##   <chr>    <date>     <chr>                                     <dbl>            <dbl>         <dbl>       <dbl>
+    ## 1 10526424 2026-11-15 "2026-11-15\nFred Enke\n9.4"               68.6              9.4            89          83
+    ## 2 10526424 2026-10-31 "2026-10-31\nQuarry Pines\n9.4"            68.8              9.4            89          81
+    ## 3 10526424 2026-10-18 "2026-10-18\nSilverbell\n9.4"              68.9              9.4            86          78
+    ## 4 10526424 2026-09-27 "2026-09-27\nRandolph North\n9.4"          70.4              9.4            87          79
+    ## 5 10526424 2026-09-19 "2026-09-19\nRandolph North\n9.4"          70.4              9.4            82          74
+    ## 6 10526424 2026-09-13 "2026-09-13\nDell Urich\n9.4"              68.5              9.4            85          77
 
 #### Stroke Metrics
 
@@ -145,14 +145,14 @@ head(stroke_metrics |>
 
     ## # A tibble: 6 × 8
     ## # Groups:   GHIN, date, date_course, course_rating [6]
-    ##   GHIN     date       date_course                        course_rating `doubles+` bogies  pars birdies
-    ##   <chr>    <date>     <chr>                                      <dbl>      <int>  <int> <int>   <int>
-    ## 1 10526424 2026-08-23 "2026-08-23\nFred Enke\n9.9"                68.6          2      6     7       3
-    ## 2 10526424 2026-08-16 "2026-08-16\nDell Urich\n9.9"               68.5          2      7     7       1
-    ## 3 10526424 2026-08-02 "2026-08-02\nRandolph North\n9.8"           69.8          1      9     7       1
-    ## 4 10526424 2026-07-31 "2026-07-31\nSilverbell\n9.8"               68.9          1     10     7       0
-    ## 5 10526424 2026-07-26 "2026-07-26\nRandolph North\n10.2"          69.8          2      5     9       2
-    ## 6 10526424 2026-07-12 "2026-07-12\nDell Urich\n10.2"              67.8          2     10     6       0
+    ##   GHIN     date       date_course                       course_rating `doubles+` bogies  pars birdies
+    ##   <chr>    <date>     <chr>                                     <dbl>      <int>  <int> <int>   <int>
+    ## 1 10526424 2026-11-15 "2026-11-15\nFred Enke\n9.4"               68.6          6      5     6       1
+    ## 2 10526424 2026-10-31 "2026-10-31\nQuarry Pines\n9.4"            68.8          5      7     6       0
+    ## 3 10526424 2026-10-18 "2026-10-18\nSilverbell\n9.4"              68.9          4      7     7       0
+    ## 4 10526424 2026-09-27 "2026-09-27\nRandolph North\n9.4"          70.4          5      5     6       2
+    ## 5 10526424 2026-09-19 "2026-09-19\nRandolph North\n9.4"          70.4          2      6    10       0
+    ## 6 10526424 2026-09-13 "2026-09-13\nDell Urich\n9.4"              68.5          3      7     8       0
 
 #### Around-the-Green Metrics
 
@@ -175,14 +175,14 @@ head(atg_metrics |>
 
     ## # A tibble: 6 × 9
     ## # Groups:   GHIN, date, date_course, course_rating [6]
-    ##   GHIN     date       date_course                        course_rating chips `chips+putts` `UpDown%` putts `Avg GIR putts`
-    ##   <chr>    <date>     <chr>                                      <dbl> <dbl>         <dbl>     <dbl> <int>           <dbl>
-    ## 1 10526424 2026-08-23 "2026-08-23\nFred Enke\n9.9"                68.6    13            43      25      30            1.78
-    ## 2 10526424 2026-08-16 "2026-08-16\nDell Urich\n9.9"               68.5    16            46      33.3    30            1.67
-    ## 3 10526424 2026-08-02 "2026-08-02\nRandolph North\n9.8"           69.8    14            46      20      32            2.12
-    ## 4 10526424 2026-07-31 "2026-07-31\nSilverbell\n9.8"               68.9    18            49      21.4    31            2   
-    ## 5 10526424 2026-07-26 "2026-07-26\nRandolph North\n10.2"          69.8    17            47      40      30            1.86
-    ## 6 10526424 2026-07-12 "2026-07-12\nDell Urich\n10.2"              67.8    15            52      20      37            2.33
+    ##   GHIN     date       date_course                       course_rating chips `chips+putts` `UpDown%` putts `Avg GIR putts`
+    ##   <chr>    <date>     <chr>                                     <dbl> <dbl>         <dbl>     <dbl> <int>           <dbl>
+    ## 1 10526424 2026-11-15 "2026-11-15\nFred Enke\n9.4"               68.6    13            46      20      33            1.8 
+    ## 2 10526424 2026-10-31 "2026-10-31\nQuarry Pines\n9.4"            68.8    11            49      11.1    38            2.43
+    ## 3 10526424 2026-10-18 "2026-10-18\nSilverbell\n9.4"              68.9    11            47      20      36            2.29
+    ## 4 10526424 2026-09-27 "2026-09-27\nRandolph North\n9.4"          70.4    14            49      30      35            2.29
+    ## 5 10526424 2026-09-19 "2026-09-19\nRandolph North\n9.4"          70.4    12            48      33.3    36            2.12
+    ## 6 10526424 2026-09-13 "2026-09-13\nDell Urich\n9.4"              68.5    16            53      20      37            2.25
 
 #### Ball Striking
 
@@ -209,14 +209,14 @@ head(ball_striking_metrics |>
 
     ## # A tibble: 6 × 13
     ## # Groups:   GHIN, date, date_course, course_rating [6]
-    ##   GHIN     date       date_course                        course_rating  GIRs `GIR%` `Par 3 GIRs`  FIRs `FIR%` `Iron FIRs` `Iron FIR%` `Driver FIRs` `Driver FIR%`
-    ##   <chr>    <date>     <chr>                                      <dbl> <int>  <dbl>        <dbl> <int>  <dbl>       <dbl>       <dbl>         <dbl>         <dbl>
-    ## 1 10526424 2026-08-23 "2026-08-23\nFred Enke\n9.9"                68.6     9   50              3     7   50             3        42.9             4          66.7
-    ## 2 10526424 2026-08-16 "2026-08-16\nDell Urich\n9.9"               68.5     6   33.3            1     6   46.2           1       100               5          45.5
-    ## 3 10526424 2026-08-02 "2026-08-02\nRandolph North\n9.8"           69.8     8   44.4            2     2   14.3           0       NaN               2          14.3
-    ## 4 10526424 2026-07-31 "2026-07-31\nSilverbell\n9.8"               68.9     4   22.2            2     5   38.5           0       NaN               5          41.7
-    ## 5 10526424 2026-07-26 "2026-07-26\nRandolph North\n10.2"          69.8     7   38.9            1     3   21.4           0       NaN               3          21.4
-    ## 6 10526424 2026-07-12 "2026-07-12\nDell Urich\n10.2"              67.8     6   33.3            2     5   38.5           1       100               4          33.3
+    ##   GHIN     date       date_course                       course_rating  GIRs `GIR%` `Par 3 GIRs`  FIRs `FIR%` `Iron FIRs` `Iron FIR%` `Driver FIRs` `Driver FIR%`
+    ##   <chr>    <date>     <chr>                                     <dbl> <int>  <dbl>        <dbl> <int>  <dbl>       <dbl>       <dbl>         <dbl>         <dbl>
+    ## 1 10526424 2026-11-15 "2026-11-15\nFred Enke\n9.4"               68.6     5   27.8            2     5   35.7           3          50             1          16.7
+    ## 2 10526424 2026-10-31 "2026-10-31\nQuarry Pines\n9.4"            68.8     7   38.9            3     3   23.1           1          50             2          18.2
+    ## 3 10526424 2026-10-18 "2026-10-18\nSilverbell\n9.4"              68.9     7   38.9            3     3   23.1           0         NaN             0         NaN  
+    ## 4 10526424 2026-09-27 "2026-09-27\nRandolph North\n9.4"          70.4     7   38.9            1     7   50             0         NaN             7          50  
+    ## 5 10526424 2026-09-19 "2026-09-19\nRandolph North\n9.4"          70.4     8   44.4            1     5   35.7           0         NaN             5          35.7
+    ## 6 10526424 2026-09-13 "2026-09-13\nDell Urich\n9.4"              68.5     8   44.4            3     2   15.4           0           0             2          16.7
 
 #### Shot Quality
 
@@ -304,33 +304,33 @@ gross_lmer <- lme4::lmer(
     ##     replacement = ""), `Handicap Index` = -`Handicap Index` -      mean(-`Handicap Index`), days = as.numeric(as.Date(date) -  
     ##     min(as.Date(date)) + 1, units = "days")), days, .after = date)
     ## 
-    ## REML criterion at convergence: 262
+    ## REML criterion at convergence: 308.6
     ## 
     ## Scaled residuals: 
     ##      Min       1Q   Median       3Q      Max 
-    ## -1.51435 -0.79004  0.02321  0.48798  2.14441 
+    ## -1.82230 -0.79836 -0.02178  0.78247  1.93453 
     ## 
     ## Random effects:
     ##  Groups   Name             Variance Std.Dev. Corr  
-    ##  course   (Intercept)      59.99    7.745          
-    ##           `Handicap Index` 42.56    6.524    -1.00 
-    ##  Residual                  11.48    3.389          
-    ## Number of obs: 46, groups:  course, 7
+    ##  course   (Intercept)       0.5480  0.7403         
+    ##           `Handicap Index`  0.6515  0.8071   -1.00 
+    ##  Residual                  16.6903  4.0854         
+    ## Number of obs: 54, groups:  course, 7
     ## 
     ## Fixed effects:
     ##                                 Estimate Std. Error t value
-    ## (Intercept)                    97.276349   3.779107  25.741
-    ## `Handicap Index`               -4.130060   2.881694  -1.433
-    ## course_rating                   3.735135   1.218019   3.067
-    ## days                           -0.022992   0.005672  -4.054
-    ## `Handicap Index`:course_rating -4.921792   1.229883  -4.002
+    ## (Intercept)                    88.939484   1.940306  45.838
+    ## `Handicap Index`                0.945065   0.946142   0.999
+    ## course_rating                  -0.523701   0.552409  -0.948
+    ## days                           -0.012437   0.006052  -2.055
+    ## `Handicap Index`:course_rating -0.860784   0.574386  -1.499
     ## 
     ## Correlation of Fixed Effects:
     ##             (Intr) `HInd` crs_rt days  
-    ## `HndcpIndx` -0.814                     
-    ## course_rtng  0.412 -0.395              
-    ## days        -0.479 -0.079 -0.183       
-    ## `HIndx`:cr_ -0.398  0.378 -0.854  0.148
+    ## `HndcpIndx`  0.512                     
+    ## course_rtng  0.120 -0.136              
+    ## days        -0.927 -0.689 -0.081       
+    ## `HIndx`:cr_ -0.177  0.235 -0.053  0.044
     ## optimizer (nloptwrap) convergence code: 0 (OK)
     ## boundary (singular) fit: see help('isSingular')
 
@@ -343,15 +343,15 @@ gross_lmer <- lme4::lmer(
 The model’s estimated average *first* `Gross Score` (**`(Intercept)`
 `Estimate` of `Fixed effects`**) at my average `Handicap Index` and
 average `course_rating` at `Arizona National` (default reference course)
-is **97.28**.
+is **88.94**.
 
-My average `Gross Score`, however, is **84.67**.
+My average `Gross Score`, however, is **84.81**.
 
 ##### Handicap Index
 
 For every additional `Handicap Index` point improvement (lower) than my
 average `Handicap Index`, my expected `Gross Score` decreases by
-**4.13** strokes.
+**0.95** strokes.
 
 - This makes sense because `Gross Score` is used to directly determine
   `Handicap Index` and is positively correlated:
@@ -368,7 +368,7 @@ average `Handicap Index`, my expected `Gross Score` decreases by
 
     - `Handicap Index` corrects for skill-level
 
-  - The effect is significant (**`t value` = -1.43**; significance :
+  - The effect is not significant (**`t value` = 1**; significance :
     abs(**t value**) \> 1)
 
   - Again, `Handicap Index` is a metric *directly derived from*
@@ -383,31 +383,31 @@ average `Handicap Index`, my expected `Gross Score` decreases by
 
 For every additional `course_rating` point (aka, a stroke) greater than
 the average `course_rating` (~69-70 strokes in this dataset),
-`Gross Score` increases by **3.74** strokes (it decreases).
+`Gross Score` increases by **-0.52** strokes (it decreases).
 
 - This also makes sense: harder courses should yield higher
   `Gross Score`s
 
 ##### Time (days)
 
-For every additional `day` in time, my `Gross Score` drops by **-0.02**
+For every additional `day` in time, my `Gross Score` drops by **-0.01**
 strokes
 
 - While this seems tiny, extrapolating days to months or weeks, this
-  becomes very evident (**-0.6** strokes per month; **-7.3** strokes per
-  year)
+  becomes very evident (**-0.3** strokes per month; **-3.65** strokes
+  per year)
 
 - Linear extrapolation in this sense is misleading: there will be a
   limit to lowering `Gross Score` and there will also be variation in
   the process
 
-- But this effect is strongly significant (**t value =** **-4.05**) and
+- But this effect is strongly significant (**t value =** **-2.06**) and
   appears to be the primary driver of the trend
 
 ##### Handicap Index\*Course Rating Interaction
 
 As `course_rating` increases by 1 stroke above average, the effect of
-`Handicap Index` on my expected `Gross Score` is **4.92** strokes less
+`Handicap Index` on my expected `Gross Score` is **0.86** strokes less
 than what the two effects would contribute independently.
 
 - In other words: hard courses already impose a big penalty, so the
@@ -424,7 +424,7 @@ than what the two effects would contribute independently.
 ##### Course, Handicap Index, and Time
 
 These `courses` vary in their difficulty, independent of player skill
-(`Handicap Index`), by ~ **+/- 7.75** strokes. This value is the
+(`Handicap Index`), by ~ **+/- 0.74** strokes. This value is the
 **`Random effects` `Std. Dev.` (`Intercept`) from the model summary**–
 the `Std.Dev.` of the course-level random intercepts, representing how
 much each course shifts my baseline expected `Gross Score` up or down
@@ -435,11 +435,11 @@ relative to the overall average, *even after accounting for
 
 Interestingly, `courses` also differ slightly in how sensitive they are
 to my `Handicap Index`, with a random-slope standard deviation of **+/-
-6.52** strokes per index point.
+0.81** strokes per index point.
 
 While there is a fair amount of variability in `Gross Score` driven by
 the `course`, there is also just a large amount of variability in
-`Gross Score`, overall: **3.39**. This is the `Random effects`
+`Gross Score`, overall: **4.09**. This is the `Random effects`
 `Residual` `Std.Dev.` from the model summary.
 
 ### Predict the Next Round
@@ -455,7 +455,7 @@ stats::predict(object = gross_lmer, newdata = new_df, allow.new.levels = T) |>
   round(., 0)
 ```
 
-    ## [1] 93
+    ## [1] 83
 
 #### Plot the Model
 

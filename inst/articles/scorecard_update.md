@@ -21,30 +21,30 @@ library(duckdb)
 ``` r
 # required inputs to fill out the scorecard
 
-round_course <- 'Quarry Pines'
-round_date <- '2026-10-31'
-round_tees <- 'combo'
+round_course <- 'Fred Enke'
+round_date <- '2026-11-15'
+round_tees <- 'white'
 
-hole_scores <- c(8, 5, 5, 4, 4, 4, 7, 3, 4,
-                 5, 3, 7, 6, 5, 4, 7, 4, 4)
+hole_scores <- c(4, 6, 4, 4, 6, 3, 6, 4, 6,
+                 3, 4, 5, 6, 7, 3, 5, 7, 6)
 
-FIRs <- c(0, 1, rep(0, 6), 1,
-          rep(0, 8), 1)
+FIRs <- c(1, 0, 0, 0, 1, 0, 0, 0, 0,
+          1, 0, 0, 1, 0, 0, 1, 0, 0)
 
-GIRs <- c(0, 1, 0, 1, 0, 0, 0, 1, 1,
-          0, 1, 0, 0, 0, 0, 0, 1, 1) 
+GIRs <- c(1, rep(0, 4), 1, 0, 0, 0,
+          1, 0, 1, 0, 0, 1, 0, 0, 0) 
 
-putts_rec <- c(2, 3, 2, 2, 1, 2, 2, 2, 3,
-               2, 2, 2, 3, 2, 1, 2, 3, 2)
+putts_rec <- c(2, 2, 2, 2, 3, 2, 2, 1, 2,
+               1, 2, 2, 2, 1, 2, 2, 1, 2)
 
-chips_rec <- c(1, 0, 1, 0, 1, 1, 2, 0, 0,
-               2, 0, 0, 0, 1, 1, 1, 0, 0)
+chips_rec <- c(rep(0, 4), 1, 0, 1, 1, 1,
+               0, 1, 0, 2, 2, 0, 1, 2, 1)
 
-penalties_rec <- c(1, rep(0, 5), 1, 0, 0,
-                   0, 0, 1, 1, 0, 0, 1, 0, 0)
+penalties_rec <- c(0, 1, rep(0,6), 1,
+                   rep(0, 4), 1, 0, 0, 2, 0)
 
-tee_clubs <- c('D', '4', 'D', 'D', 'D', '7', 'D', '7', 'D',
-               'D', '6', 'D', 'D', '4', 'SW', 'D', '7', 'D')
+tee_clubs <- c('D', 'D', '8', 'D', '7', 'GW', '5', '5', 'D',
+               '5', '7', 'D', '5', '5', 'SW', '5', '3W', 'D')
 
 index <- 9.4
 ```
@@ -214,101 +214,156 @@ club_metrics_df <- golf::get_tracked_shots_data_shape(round_date = round_date) |
 ``` r
 # manually annotate from Garmin Golf App log
 club_choice <- c(
-  'D', '5', '6', 'PW', 'SW', 'SW',
-  '4', 'SW',
-  'D', 'PW', 'SW',
   'D', 'GW',
-  'D', 'SW',
-  '7', 'SW', 
-  'D', '4', 'SW', 'PW',
-  '7',
-  'D',
+  'D', '5', 'SW',
+  '8', 'SW', 
+  'D', 'GW',
+  '7', '6', 'GW',
+  'GW',
+  '5', '7', 'SW', 'SW',
+  '5', '6', 'PW',
+  'D', '6', 'SW',
   
-  'D', 'SW', 'GW',
-  '6',
-  'D', 'D', '3W', 'SW',
-  'D', '7',
-  'SW', 'GW',
-  'D', 'D', '5', 'SW',
-  '7',
-  'D', 'SW'
+  '5', 'GW',
+  '7', 'LW',
+  'D', '5', 'SW',
+  '5', 'GW', 'SW', 'GW',
+  '5', '5', 'GW', 'SW', 'PW',
+  'SW',
+  '5', 'PW', 'SW',
+  '3W', 'GW', 'GW', 'PW',
+  'D', '4', 'SW', 'PW'
 )
 
 dist_to_target <- c(
+  270, 124,
+  270, 205, 54,
+  163, 103,
+  270, 55,
+  180, 180, 13,
+  122,
+  205, 50, 43, 23,
+  205, 194, 10,
+  270, 198, 41,
   
+  205, 131,
+  174, 12,
+  270, 180, 54,
+  205, 120, 21, 13,
+  205, 205, 134, 54, 14,
+  118,
+  205, 165, 55,
+  250, 131, 46, 30,
+  270, 30, 107, 28 
 )
 
 yds <- c(
+  258, 112,
+  224, 217, 55,
+  60, 92,
+  256, 74,
+  131, 181, 18,
+  127,
+  194, 73, 65, 19,
+  191, 200, 12,
+  282, 212, 48,
   
+  213, 131,
+  168, 17,
+  276, 163, 68,
+  192, 101, 34, 14,
+  156, 252, 85, 72, 14,
+  119, 
+  201, 111, 45,
+  210, 175, 16, 30,
+  262, 26, 135, 17
 )
 lie_type <- c(
+  'tee', 'fairway',
+  'tee', 'rough', 'rough',
+  'tee', 'rough',
+  'tee', 'rough',
+  'tee', 'fairway', 'rough',
+  'tee',
+  'tee', 'rough', 'rough', 'rough',
+  'tee', 'rough', 'rough',
+  'tee', 'rough', 'rough',
   
+  'tee', 'fairway',
+  'tee', 'sand',
+  'tee', 'rough', 'fairway',
+  'tee', 'fairway', 'rough', 'rough',
+  'tee', 'rough', 'fairway', 'rough', 'rough',
+  'tee',
+  'tee', 'fairway', 'rough',
+  'tee', 'rough', 'rough', 'rough',
+  'tee', 'rough', 'fairway', 'fairway'
 )
 
 target_status <- c(
-  rep('no', 5), 'yes',
   'yes', 'yes',
   'no', 'no', 'yes',
   'no', 'yes',
   'no', 'yes',
-  'no', 'yes',
-  'no', 'yes', 'no', 'yes',
+  'yes', 'no', 'yes',
   'yes',
-  'yes',
+  'no', 'no', 'no', 'yes',
+  'no', 'no', 'yes',
+  'no', 'no', 'yes',
   
-  'no', 'no', 'yes',
-  'yes',
-  'no', 'yes', 'no', 'yes',
+  'yes', 'yes',
   'no', 'yes',
-  'no', 'no', 'yes',
-  'no', 'yes',
-  'no', 'yes', 'no', 'yes',
+  'no', 'yes', 'yes',
+  'yes', 'no', 'no', 'yes',
+  'no', 'no', 'no', 'no', 'yes',
   'yes',
-  'yes', 'yes'
+  'yes', 'no', 'yes',
+  'no', 'no', 'no', 'yes',
+  'no', 'yes', 'no', 'yes'
 )
 
 location <- c(
-  'right', 'short', 'short', 'long', 'short', 'on_target',
-  'on_target', 'on_target',
+  'on_target', 'no_target',
   'right', 'long', 'on_target',
-  'left', 'on_target',
-  'left', 'on_target',
-  'left', 'on_target',
-  'left', 'left', 'on_target', 'long', 'on_target',
+  'short', 'on_target',
+  'right', 'on_target',
+  'on_target', 'right', 'on_target',
   'on_target',
-  'on_target',
-  
+  'short', 'right', 'long', 'on_target',
+  'left', 'right', 'on_target',
   'left', 'long', 'on_target',
+  
+  'on_target', 'on_target',
+  'short', 'on_target',
+  'right', 'on_target', 'on_target',
+  'on_target', 'short', 'long', 'on_target',
+  'short', 'right', 'short', 'long', 'on_target',
   'on_target',
-  'right', 'on_target', 'on_target', 'on_target',
-  'left', 'on_target',
-  'short', 'short', 'on_target',
-  'long', 'on_target',
-  'left', 'on_target', 'short', 'on_target',
-  'on_target',
-  'on_target', 'on_target'
+  'on_target', 'short', 'on_target',
+  'right', 'long', 'short', 'on_target',
+  'left', 'on_target', 'long', 'on_target'
 )
 
 type_of_shot <- c(
-  'tee', 'full', 'full', 'full', 'chip', 'chip',
   'tee', 'choked',
   'tee', 'full', 'chip',
-  'tee', 'chip',
-  'tee', 'choked',
-  'tee', 'chip',
-  'tee', 'tee', 'full', 'chip', 'chip',
-  'tee',
-  'tee',
-  
-  'tee', 'chip', 'chip',
-  'tee',
-  'tee', 'tee', 'full', 'choked',
   'tee', 'full',
+  'tee', 'punch',
   'tee', 'full', 'chip',
-  'tee', 'chip',
-  'tee', 'tee', 'full', 'chip',
   'tee',
-  'tee', 'choked'
+  'tee', 'punch', 'chip', 'chip',
+  'tee', 'full', 'chip',
+  'tee', 'full', 'chip',
+  
+  'tee', 'full',
+  'tee', 'gsbunker',
+  'tee', 'choked', 'chip',
+  'tee', 'full', 'chip', 'chip',
+  'tee', 'full', 'full', 'chip', 'chip',
+  'tee',
+  'tee', 'full', 'chip',
+  'tee', 'full', 'chip', 'chip',
+  'tee', 'punch', 'full', 'chip'
 )
 ```
 
@@ -347,8 +402,25 @@ if ( DBI::dbGetQuery(conn = con, statement = paste0("SELECT DISTINCT date FROM c
 club_metrics_df |> dplyr::select(tracked_shots) |> dplyr::mutate(sum(tracked_shots))
 ```
 
-    ## [1] tracked_shots      sum(tracked_shots)
-    ## <0 rows> (or 0-length row.names)
+    ##    tracked_shots sum(tracked_shots)
+    ## 1              2                 51
+    ## 2              3                 51
+    ## 3              2                 51
+    ## 4              2                 51
+    ## 5              3                 51
+    ## 6              1                 51
+    ## 7              4                 51
+    ## 8              3                 51
+    ## 9              3                 51
+    ## 10             2                 51
+    ## 11             2                 51
+    ## 12             3                 51
+    ## 13             4                 51
+    ## 14             5                 51
+    ## 15             1                 51
+    ## 16             3                 51
+    ## 17             4                 51
+    ## 18             4                 51
 
 ``` r
 con <- golf::get_db_connection()
@@ -383,8 +455,25 @@ if ( DBI::dbGetQuery(conn = con, statement = paste0("SELECT DISTINCT date FROM c
 club_metrics_df |> dplyr::select(tracked_shots) |> dplyr::mutate(sum(tracked_shots))
 ```
 
-    ## [1] tracked_shots      sum(tracked_shots)
-    ## <0 rows> (or 0-length row.names)
+    ##    tracked_shots sum(tracked_shots)
+    ## 1              2                 51
+    ## 2              3                 51
+    ## 3              2                 51
+    ## 4              2                 51
+    ## 5              3                 51
+    ## 6              1                 51
+    ## 7              4                 51
+    ## 8              3                 51
+    ## 9              3                 51
+    ## 10             2                 51
+    ## 11             2                 51
+    ## 12             3                 51
+    ## 13             4                 51
+    ## 14             5                 51
+    ## 15             1                 51
+    ## 16             3                 51
+    ## 17             4                 51
+    ## 18             4                 51
 
 ### Update the Club Metrics Table
 
@@ -562,12 +651,12 @@ head(scores_sum |>
     ## # Groups:   date, date_course, course_rating [6]
     ##   date       date_course      course_rating `Handicap Index`  FIRs `Iron FIRs` `Iron FIR%` `Driver FIRs` `Driver FIR%` `FIR%`  GIRs `Par 3 GIRs` `GIR%` putts `Avg GIR putts` chips `chips+putts`
     ##   <date>     <chr>                    <dbl>            <dbl> <int>       <dbl>       <dbl>         <dbl>         <dbl>  <dbl> <int>        <dbl>  <dbl> <int>           <dbl> <dbl>         <dbl>
-    ## 1 2026-08-23 "2026-08-23\nFr…          68.6              9.9     7           3        42.9             4          66.7   50       9            3   50      30            1.78    13            43
-    ## 2 2026-08-16 "2026-08-16\nDe…          68.5              9.9     6           1       100               5          45.5   46.2     6            1   33.3    30            1.67    16            46
-    ## 3 2026-08-02 "2026-08-02\nRa…          69.8              9.8     2           0       NaN               2          14.3   14.3     8            2   44.4    32            2.12    14            46
-    ## 4 2026-07-31 "2026-07-31\nSi…          68.9              9.8     5           0       NaN               5          41.7   38.5     4            2   22.2    31            2       18            49
-    ## 5 2026-07-26 "2026-07-26\nRa…          69.8             10.2     3           0       NaN               3          21.4   21.4     7            1   38.9    30            1.86    17            47
-    ## 6 2026-07-12 "2026-07-12\nDe…          67.8             10.2     5           1       100               4          33.3   38.5     6            2   33.3    37            2.33    15            52
+    ## 1 2026-11-15 "2026-11-15\nFr…          68.6              9.4     5           3          50             1          16.7   35.7     5            2   27.8    33            1.8     13            46
+    ## 2 2026-10-31 "2026-10-31\nQu…          68.8              9.4     3           1          50             2          18.2   23.1     7            3   38.9    38            2.43    11            49
+    ## 3 2026-10-18 "2026-10-18\nSi…          68.9              9.4     3           0         NaN             0         NaN     23.1     7            3   38.9    36            2.29    11            47
+    ## 4 2026-09-27 "2026-09-27\nRa…          70.4              9.4     7           0         NaN             7          50     50       7            1   38.9    35            2.29    14            49
+    ## 5 2026-09-19 "2026-09-19\nRa…          70.4              9.4     5           0         NaN             5          35.7   35.7     8            1   44.4    36            2.12    12            48
+    ## 6 2026-09-13 "2026-09-13\nDe…          68.5              9.4     2           0           0             2          16.7   15.4     8            3   44.4    37            2.25    16            53
     ## # ℹ 9 more variables: `UpDown%` <dbl>, pars <int>, birdies <int>, bogies <int>, `doubles+` <int>, penalties <int>, `Gross Score` <dbl>, `Net Score` <dbl>, `UpAndDown%` <dbl>
 
 ### View Metrics
@@ -587,14 +676,14 @@ head(scoring_metrics |>
 
     ## # A tibble: 6 × 6
     ## # Groups:   date, date_course, course_rating [6]
-    ##   date       date_course                        course_rating `Handicap Index` `Gross Score` `Net Score`
-    ##   <date>     <chr>                                      <dbl>            <dbl>         <dbl>       <dbl>
-    ## 1 2026-08-23 "2026-08-23\nFred Enke\n9.9"                68.6              9.9            80          73
-    ## 2 2026-08-16 "2026-08-16\nDell Urich\n9.9"               68.5              9.9            78          70
-    ## 3 2026-08-02 "2026-08-02\nRandolph North\n9.8"           69.8              9.8            82          74
-    ## 4 2026-07-31 "2026-07-31\nSilverbell\n9.8"               68.9              9.8            82          73
-    ## 5 2026-07-26 "2026-07-26\nRandolph North\n10.2"          69.8             10.2            80          72
-    ## 6 2026-07-12 "2026-07-12\nDell Urich\n10.2"              67.8             10.2            85          77
+    ##   date       date_course                       course_rating `Handicap Index` `Gross Score` `Net Score`
+    ##   <date>     <chr>                                     <dbl>            <dbl>         <dbl>       <dbl>
+    ## 1 2026-11-15 "2026-11-15\nFred Enke\n9.4"               68.6              9.4            89          83
+    ## 2 2026-10-31 "2026-10-31\nQuarry Pines\n9.4"            68.8              9.4            89          81
+    ## 3 2026-10-18 "2026-10-18\nSilverbell\n9.4"              68.9              9.4            86          78
+    ## 4 2026-09-27 "2026-09-27\nRandolph North\n9.4"          70.4              9.4            87          79
+    ## 5 2026-09-19 "2026-09-19\nRandolph North\n9.4"          70.4              9.4            82          74
+    ## 6 2026-09-13 "2026-09-13\nDell Urich\n9.4"              68.5              9.4            85          77
 
 #### Stroke Metrics
 
@@ -629,14 +718,14 @@ head(stroke_metrics |>
 
     ## # A tibble: 6 × 7
     ## # Groups:   date, date_course, course_rating [6]
-    ##   date       date_course                        course_rating `doubles+` bogies  pars birdies
-    ##   <date>     <chr>                                      <dbl>      <int>  <int> <int>   <int>
-    ## 1 2026-08-23 "2026-08-23\nFred Enke\n9.9"                68.6          2      6     7       3
-    ## 2 2026-08-16 "2026-08-16\nDell Urich\n9.9"               68.5          2      7     7       1
-    ## 3 2026-08-02 "2026-08-02\nRandolph North\n9.8"           69.8          1      9     7       1
-    ## 4 2026-07-31 "2026-07-31\nSilverbell\n9.8"               68.9          1     10     7       0
-    ## 5 2026-07-26 "2026-07-26\nRandolph North\n10.2"          69.8          2      5     9       2
-    ## 6 2026-07-12 "2026-07-12\nDell Urich\n10.2"              67.8          2     10     6       0
+    ##   date       date_course                       course_rating `doubles+` bogies  pars birdies
+    ##   <date>     <chr>                                     <dbl>      <int>  <int> <int>   <int>
+    ## 1 2026-11-15 "2026-11-15\nFred Enke\n9.4"               68.6          6      5     6       1
+    ## 2 2026-10-31 "2026-10-31\nQuarry Pines\n9.4"            68.8          5      7     6       0
+    ## 3 2026-10-18 "2026-10-18\nSilverbell\n9.4"              68.9          4      7     7       0
+    ## 4 2026-09-27 "2026-09-27\nRandolph North\n9.4"          70.4          5      5     6       2
+    ## 5 2026-09-19 "2026-09-19\nRandolph North\n9.4"          70.4          2      6    10       0
+    ## 6 2026-09-13 "2026-09-13\nDell Urich\n9.4"              68.5          3      7     8       0
 
 #### Around-the-Green Metrics
 
@@ -659,14 +748,14 @@ head(atg_metrics |>
 
     ## # A tibble: 6 × 8
     ## # Groups:   date, date_course, course_rating [6]
-    ##   date       date_course                        course_rating chips `chips+putts` `UpAndDown%` putts `Avg GIR putts`
-    ##   <date>     <chr>                                      <dbl> <dbl>         <dbl>        <dbl> <int>           <dbl>
-    ## 1 2026-08-23 "2026-08-23\nFred Enke\n9.9"                68.6    13            43         25      30            1.78
-    ## 2 2026-08-16 "2026-08-16\nDell Urich\n9.9"               68.5    16            46         33.3    30            1.67
-    ## 3 2026-08-02 "2026-08-02\nRandolph North\n9.8"           69.8    14            46         20      32            2.12
-    ## 4 2026-07-31 "2026-07-31\nSilverbell\n9.8"               68.9    18            49         21.4    31            2   
-    ## 5 2026-07-26 "2026-07-26\nRandolph North\n10.2"          69.8    17            47         40      30            1.86
-    ## 6 2026-07-12 "2026-07-12\nDell Urich\n10.2"              67.8    15            52         20      37            2.33
+    ##   date       date_course                       course_rating chips `chips+putts` `UpAndDown%` putts `Avg GIR putts`
+    ##   <date>     <chr>                                     <dbl> <dbl>         <dbl>        <dbl> <int>           <dbl>
+    ## 1 2026-11-15 "2026-11-15\nFred Enke\n9.4"               68.6    13            46         20      33            1.8 
+    ## 2 2026-10-31 "2026-10-31\nQuarry Pines\n9.4"            68.8    11            49         11.1    38            2.43
+    ## 3 2026-10-18 "2026-10-18\nSilverbell\n9.4"              68.9    11            47         20      36            2.29
+    ## 4 2026-09-27 "2026-09-27\nRandolph North\n9.4"          70.4    14            49         30      35            2.29
+    ## 5 2026-09-19 "2026-09-19\nRandolph North\n9.4"          70.4    12            48         33.3    36            2.12
+    ## 6 2026-09-13 "2026-09-13\nDell Urich\n9.4"              68.5    16            53         20      37            2.25
 
 #### Ball Striking Metrics
 
@@ -693,14 +782,14 @@ head(ball_striking_metrics |>
 
     ## # A tibble: 6 × 12
     ## # Groups:   date, date_course, course_rating [6]
-    ##   date       date_course                        course_rating  GIRs `GIR%` `Par 3 GIRs`  FIRs `FIR%` `Iron FIRs` `Iron FIR%` `Driver FIRs` `Driver FIR%`
-    ##   <date>     <chr>                                      <dbl> <int>  <dbl>        <dbl> <int>  <dbl>       <dbl>       <dbl>         <dbl>         <dbl>
-    ## 1 2026-08-23 "2026-08-23\nFred Enke\n9.9"                68.6     9   50              3     7   50             3        42.9             4          66.7
-    ## 2 2026-08-16 "2026-08-16\nDell Urich\n9.9"               68.5     6   33.3            1     6   46.2           1       100               5          45.5
-    ## 3 2026-08-02 "2026-08-02\nRandolph North\n9.8"           69.8     8   44.4            2     2   14.3           0       NaN               2          14.3
-    ## 4 2026-07-31 "2026-07-31\nSilverbell\n9.8"               68.9     4   22.2            2     5   38.5           0       NaN               5          41.7
-    ## 5 2026-07-26 "2026-07-26\nRandolph North\n10.2"          69.8     7   38.9            1     3   21.4           0       NaN               3          21.4
-    ## 6 2026-07-12 "2026-07-12\nDell Urich\n10.2"              67.8     6   33.3            2     5   38.5           1       100               4          33.3
+    ##   date       date_course                       course_rating  GIRs `GIR%` `Par 3 GIRs`  FIRs `FIR%` `Iron FIRs` `Iron FIR%` `Driver FIRs` `Driver FIR%`
+    ##   <date>     <chr>                                     <dbl> <int>  <dbl>        <dbl> <int>  <dbl>       <dbl>       <dbl>         <dbl>         <dbl>
+    ## 1 2026-11-15 "2026-11-15\nFred Enke\n9.4"               68.6     5   27.8            2     5   35.7           3          50             1          16.7
+    ## 2 2026-10-31 "2026-10-31\nQuarry Pines\n9.4"            68.8     7   38.9            3     3   23.1           1          50             2          18.2
+    ## 3 2026-10-18 "2026-10-18\nSilverbell\n9.4"              68.9     7   38.9            3     3   23.1           0         NaN             0         NaN  
+    ## 4 2026-09-27 "2026-09-27\nRandolph North\n9.4"          70.4     7   38.9            1     7   50             0         NaN             7          50  
+    ## 5 2026-09-19 "2026-09-19\nRandolph North\n9.4"          70.4     8   44.4            1     5   35.7           0         NaN             5          35.7
+    ## 6 2026-09-13 "2026-09-13\nDell Urich\n9.4"              68.5     8   44.4            3     2   15.4           0           0             2          16.7
 
 #### Club Metrics
 
