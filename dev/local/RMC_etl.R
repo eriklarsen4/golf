@@ -41,7 +41,8 @@ filtered_rounds <- lapply(RMC_zips, function(x){
   as.data.frame() |>  
   dplyr::rename(file = 1) |> 
   dplyr::filter(!grepl(file, pattern = 'Cup|Classic|Tourn|Rolling_Hills|ABCD|Del_Lago|Rained_Out|(Championship|CC)')) |> 
-  dplyr::pull(file)
+  dplyr::pull(file) |> 
+  unique()
 
 clubchampionship_rounds <- lapply(RMC_zips, function(x){
   utils::unzip(
@@ -53,9 +54,10 @@ clubchampionship_rounds <- lapply(RMC_zips, function(x){
   as.data.frame() |>  
   dplyr::rename(file = 1) |> 
   dplyr::filter(grepl(file, pattern = '(Championship|CC)')) |> 
-  dplyr::pull(file)
+  dplyr::pull(file) |> 
+  unique()
 
-all_rounds <- c(filtered_rounds, clubchampionship_rounds)
+all_rounds <- c(filtered_rounds, clubchampionship_rounds) |> unique()
 
 # alternative
 # RMC_zips2 <- dir(path = paste0(getwd(), '/../'), pattern = '.zip', full.names = T)
@@ -72,14 +74,18 @@ parse_score_line <- function(page_line) {
   
   is_score_tok <- grepl(x = texts, pattern = "^[Xx]?[0-9]+$")
   
-  # exclude ANY parenthetical token (handicap, qualifying score, table
-  # header) and any tie-designator token ("T6", "T12", ...) from the name
-  name_tokens <- texts[
-    !is_score_tok &
-      !grepl(x = texts, pattern = "^\\(.*\\)$") &
-      !grepl(x = texts, pattern = "^T[0-9]+$") &
-      grepl(x = texts, pattern = "[A-Za-z]")
-  ]
+  is_name_tok <- !is_score_tok &
+    !grepl(x = texts, pattern = "^\\(.*\\)$") &
+    !grepl(x = texts, pattern = "^T[0-9]+$") &
+    grepl(x = texts, pattern = "[A-Za-z]")
+  
+  # numeric tokens left of the name are the finishing-position column, not scores
+  if (any(is_name_tok)) {
+    is_score_tok <- is_score_tok & xs > min(xs[is_name_tok])
+  }
+  
+  name_tokens <- texts[is_name_tok]
+  
   
   # handicap: digit or +digit inside parens, nothing else
   hcp_token <- texts[grepl(x = texts, pattern = "^\\([+]?\\d+\\)$")]
@@ -126,6 +132,16 @@ parse_score_line <- function(page_line) {
     IN <- NA_integer_
   }
   
+  hole_vals <- score_vals[is_hole]
+  
+  if (
+    is.na(OUT) || is.na(IN) ||
+    sum(hole_vals[1:9]) != OUT ||
+    sum(hole_vals[10:18]) != IN
+  ) {
+    return(NULL)
+  }
+  
   if (length(rest_ord) >= 2) {
     TOT <- sub_vals[rest_ord[2]]
   } else {
@@ -136,6 +152,18 @@ parse_score_line <- function(page_line) {
     NET_total <- sub_vals[rest_ord[3]]
   } else {
     NET_total <- NA_integer_
+  }
+  
+  hole_vals <- score_vals[is_hole]
+  played <- !hole_isx
+  
+  if (
+    is.na(OUT) || is.na(IN) || is.na(TOT) ||
+    min(hole_vals) < 1 || TOT < 50 ||
+    sum(hole_vals[1:9][played[1:9]]) != OUT ||
+    sum(hole_vals[10:18][played[10:18]]) != IN
+  ) {
+    return(NULL)
   }
   
   if (!is.na(NET_total)) {
@@ -172,7 +200,7 @@ parse_score_line <- function(page_line) {
     player_name = name,
     course_hcp  = course_hcp,
     hole        = 1:18,
-    score       = hole_texts,
+    score = gsub(x = hole_texts, pattern = "^[Xx]", replacement = ""),
     is_x        = hole_isx,
     OUT         = OUT,
     IN          = IN,
@@ -188,9 +216,12 @@ extract_element_scores <- function(pdf, element) {
   
   # points/differential tables use the same 18-numeric-token shape as a
   # scorecard but aren't hole scores -- exclude by header text
-  if (any(grepl(x = page$text[1:15], pattern = "^Points$"))) {
-    return(tibble::tibble())
-  }
+  # if (
+  #   any(grepl(x = page$text, pattern = "^Points$")) |
+  #   any(grepl(x = page$text, pattern = '^Quota$'))
+  #   ) {
+  #   return(tibble::tibble())
+  # }
   # if (any(grepl(x = page$text[1:15], pattern = "Points|Leaderboard|Skins", ignore.case = T))) {
   #   return(tibble::tibble())
   # }
@@ -507,9 +538,9 @@ dupes <- filtered_rounds[which(filtered_rounds %>% stringr::str_detect(.,
 
 "%notin%" <- Negate("%in%")
 
-purrr::map(dupes, ~ extract_round_scores(pdf = pdftools::pdf_data(.x)) |> 
-             dplyr::pull(player_name) |> unique()) |>
-  purrr::set_names(basename(dupes))
+# purrr::map(dupes, ~ extract_round_scores(pdf = pdftools::pdf_data(.x)) |> 
+#              dplyr::pull(player_name) |> unique()) |>
+#   purrr::set_names(basename(dupes))
 
 # for filtered rounds
 # filtered_scores <- purrr::map_dfr(filtered_rounds, function(path) {
@@ -710,44 +741,44 @@ dupes_scores <- dupes_scores |>
   )
 
 # entire chain for filtered rounds
-purrr::map_dfr(filtered_rounds, function(path) {
-  pdf <- pdftools::pdf_data(path)
-  filename <- basename(path)
-  
-  m <- stringr::str_match(
-    filename,
-    "^([0-9]{2}-[0-9]{2}-[0-9]{2})([a-z]|-[0-9]+)?_(.+?)(-[0-9]+)?\\.pdf$"
-  )
-  
-  extract_round_scores(pdf = pdf) |>
-    dplyr::mutate(
-      date = m[,2] |>
-        gsub(pattern = '([0-9]{1,})-([0-9]{1,})-([0-9]{1,})', replacement = '20\\3-\\1-\\2'),
-      file_suffix = dplyr::coalesce(m[,3], m[,5]),
-      source_file = filename,
-      course_name = m[,4] |>
-        stringr::str_remove("_Results$|_RD[12]_Club_Championship$|_CC_Rd[12]$|_Club_Championship_Rd[12]$|_Club_Championship$") |>
-        stringr::str_replace_all("_", " ") |>
-        stringr::str_trim(),
-      .before = 1
-    ) |>
-    dplyr::mutate(course_name = dplyr::case_when(
-      course_name == 'Silvberbell' ~ 'Silverbell',
-      grepl(course_name, pattern = 'AZ National') ~ 'Arizona National',
-      TRUE ~ course_name
-    ))
-}) |> 
-  dedupe_score_duplicates() |>
-  purrr::keep_at('kept') %>% 
-  purrr::map_df(., .f = as.data.frame) |>
-  dplyr::filter(!grepl(player_name, pattern = '(Par)', ignore.case = T)) |> 
-  fill_stub_player_names() |> 
-  purrr::keep_at('df') %>%
-  purrr::map_df(., .f = as.data.frame) |> 
-  fill_missing_gross_from_net() |> 
-  purrr::keep_at('df') %>%
-  purrr::map_df(., .f = as.data.frame) |> 
-  normalize_rounds()
+# purrr::map_dfr(filtered_rounds, function(path) {
+#   pdf <- pdftools::pdf_data(path)
+#   filename <- basename(path)
+#   
+#   m <- stringr::str_match(
+#     filename,
+#     "^([0-9]{2}-[0-9]{2}-[0-9]{2})([a-z]|-[0-9]+)?_(.+?)(-[0-9]+)?\\.pdf$"
+#   )
+#   
+#   extract_round_scores(pdf = pdf) |>
+#     dplyr::mutate(
+#       date = m[,2] |>
+#         gsub(pattern = '([0-9]{1,})-([0-9]{1,})-([0-9]{1,})', replacement = '20\\3-\\1-\\2'),
+#       file_suffix = dplyr::coalesce(m[,3], m[,5]),
+#       source_file = filename,
+#       course_name = m[,4] |>
+#         stringr::str_remove("_Results$|_RD[12]_Club_Championship$|_CC_Rd[12]$|_Club_Championship_Rd[12]$|_Club_Championship$") |>
+#         stringr::str_replace_all("_", " ") |>
+#         stringr::str_trim(),
+#       .before = 1
+#     ) |>
+#     dplyr::mutate(course_name = dplyr::case_when(
+#       course_name == 'Silvberbell' ~ 'Silverbell',
+#       grepl(course_name, pattern = 'AZ National') ~ 'Arizona National',
+#       TRUE ~ course_name
+#     ))
+# }) |> 
+#   dedupe_score_duplicates() |>
+#   purrr::keep_at('kept') %>% 
+#   purrr::map_df(., .f = as.data.frame) |>
+#   dplyr::filter(!grepl(player_name, pattern = '(Par)', ignore.case = T)) |> 
+#   fill_stub_player_names() |> 
+#   purrr::keep_at('df') %>%
+#   purrr::map_df(., .f = as.data.frame) |> 
+#   fill_missing_gross_from_net() |> 
+#   purrr::keep_at('df') %>%
+#   purrr::map_df(., .f = as.data.frame) |> 
+#   normalize_rounds()
 
 # remove 02-26-23; Fred Enke canceled
 
@@ -1214,9 +1245,22 @@ all_scores <- dplyr::bind_rows(filtered_scores # |>
   ) |> 
   dplyr::distinct()
 
-dupes_scores
+bad_rounds <- tibble::tribble(
+  ~date, ~course_name, ~player_name, ~tot_gross,
+  '2020-05-03', 'Silverbell', 'Arne Tschudy', 77,
+  '2020-08-09', 'Dell Urich', 'Todd Millay', 72,
+  '2022-05-01', 'Dell Urich', 'John Dmohowski', 80,
+  '2022-08-14', 'Silverbell', 'Chris Johnson', 80,
+  '2024-11-03', 'Randolph North', 'Spencer Mims',73,
+  '2025-08-17', 'Randolph North', 'Carlton Bradford', 80,
+  '2025-11-16', 'Fred Enke', 'Jeff Johnson', 79,
+  '2024-08-11', 'Dell Urich', 'Gary Plaga', 86,
+  '2024-12-08', 'Dell Urich', 'Joe Santasiere', 67,
+  '2024-12-29', 'Randolph North', 'Amos Kardonchik-Koren', 85,
+  '2025-08-10', 'Fred Enke', 'Amos Kardonchik-Koren', 78
+)
 
-
+# aggregate all scores together
 all_scores <- dplyr::bind_rows( filtered_scores
                                 ,
                                 clubchampionship_scores
@@ -1241,6 +1285,108 @@ all_scores <- dplyr::bind_rows( filtered_scores
     gross = as.numeric(gross),
     net   = as.numeric(net)
   ) |>
+  dplyr::bind_rows(
+    dupes_scores
+  ) |> 
+  dplyr::distinct() |> 
+  
+  dplyr::mutate(
+    player_name = dplyr::case_when(
+      player_name == 'John Belobraydic' & date == '2021-04-11' & tot_gross == 85 ~ 'Jordan Belobraydic',
+      player_name == 'John Belobraydic' & date == '2022-05-01' & tot_gross == 109 ~ 'Jordan Belobraydic',
+      player_name == 'John Belobraydic' & date == '2022-10-02' & tot_gross == 84 ~ 'Jordan Belobraydic',
+      player_name == 'John Belobraydic' & date == '2023-02-19' & tot_gross == 87 ~ 'Jordan Belobraydic',
+      player_name == 'John Belobraydic' & date == '2023-04-02' & tot_gross == 79 ~ 'Jordan Belobraydic',
+      player_name == 'John Belobraydic' & date == '2023-09-24' & tot_gross == 89 ~ 'Jordan Belobraydic',
+      player_name == 'John Belobraydic' & date == '2024-10-13' & tot_gross == 74 ~ 'Jordan Belobraydic',
+      player_name == 'Joe Santasiere' & date == '2024-12-29' & tot_gross == 75 ~ 'Michael Santasiere',
+      player_name == 'Joe Santasiere' & date == '2026-01-11' & tot_gross == 76 ~ 'Michael Santasiere',
+      player_name == 'Alan Valenzuela' & date == '2023-03-19' & tot_gross == 91 ~ 'Jovany Valenzuela',
+      player_name %in% c("Kardonchik-Koren", "Amos Kardonchik-Koran", "Amos Koran", "Amos Koren") ~ "Amos Kardonchik-Koren",
+      player_name %in% c("Blanco Otilio Padilla", "Blanco Padilla") ~ "Otilio Blanco Padilla",
+      player_name %in% c("Luis Valenzuela", "R Luis Valenzuela") ~ "Luis R Valenzuela",
+      player_name == 'Alcombright' ~ 'Daniel Alcombright',
+      player_name == 'Courtney' ~ 'Stephen Courtney',
+      player_name == 'J Casson' ~ 'Jonathan Casson',
+      player_name == 'J Hoehner' ~ 'Jeff Hoehner',
+      player_name == 'Max Bailey' ~ 'Maxwell Bailey',
+      player_name == 'Ahlmark Pedro' ~ 'Pedro Ahlmark',
+      player_name == 'Gerome Kennedy' ~ 'Jerome Kennedy',
+      grepl(x = player_name, pattern = "^(Paul )?O'rourke$", ignore.case = TRUE) ~ "Paul O'Rourke",
+      grepl(x = player_name, pattern = "^Sam Bre[ae]n$") ~ 'Sam Brean',
+      TRUE ~ player_name
+    )
+  ) |> 
+  dplyr::anti_join(
+    bad_rounds,
+    by = c('date', 'course_name', 'player_name', 'tot_gross')
+  ) |> 
+  # dplyr::group_by(player_name, date) |>
+  # dplyr::mutate(
+  #   handicap_stroke = dplyr::case_when(
+  #     is.na(course_handicap) ~ NA_real_,
+  #     between(course_handicap + hole_handicap, -17, 0) ~ -1,
+  #     course_handicap + hole_handicap <= -18 ~ -2,
+  #     course_handicap + hole_handicap > 18 & course_handicap > 0 ~ 1,
+  #     TRUE ~ 0
+  #   ),
+  #   # per-hole net table digits equal gross digits in the source PDFs --
+  #   # net must be computed from handicap_stroke, never trusted as parsed
+  #   net_computed = handicap_stroke + gross,
+  #   net = net_computed,
+  #   OUT_net = dplyr::if_else(all(is.na(net_computed[c(1:9)])), NA_real_, sum(net_computed[c(1:9)], na.rm = T)),
+  #   IN_net  = dplyr::if_else(all(is.na(net_computed[c(10:18)])), NA_real_, sum(net_computed[c(10:18)], na.rm = T)),
+  #   # tot_net falls back to the value already parsed from NET_total
+  #   # (real round total) when gross is missing for the whole round
+  #   tot_net = dplyr::if_else(all(is.na(net_computed[c(1:18)])), dplyr::first(tot_net), sum(net_computed[c(1:18)], na.rm = T))
+  # ) |>
+  # dplyr::select(-net_computed) |>
+  # dplyr::ungroup() |>
+  # dplyr::relocate(c(hole_handicap, handicap_stroke), .after = net) |>
+  # dplyr::mutate(
+  #   is_gross_birdie       = dplyr::case_when(gross - par == -1 ~ TRUE, TRUE ~ FALSE),
+  #   is_gross_eagle_better = dplyr::case_when(gross - par < -1 ~ TRUE, TRUE ~ FALSE),
+  #   is_gross_par          = dplyr::case_when(gross - par == 0 ~ TRUE, TRUE ~ FALSE),
+  #   is_gross_bogey        = dplyr::case_when(gross - par == 1 ~ TRUE, TRUE ~ FALSE),
+  #   is_gross_bogey_worse  = dplyr::case_when(gross - par > 1 ~ TRUE, TRUE ~ FALSE),
+  #   is_net_birdie         = dplyr::case_when(net - par == -1 ~ TRUE, TRUE ~ FALSE),
+  #   is_net_eagle_better   = dplyr::case_when(net - par < -1 ~ TRUE, TRUE ~ FALSE),
+  #   is_net_par            = dplyr::case_when(net - par == 0 ~ TRUE, TRUE ~ FALSE),
+  #   is_net_bogey          = dplyr::case_when(net - par == 1 ~ TRUE, TRUE ~ FALSE),
+  #   is_net_bogey_worse    = dplyr::case_when(net - par > 1 ~ TRUE, TRUE ~ FALSE)
+  # )
+  dplyr::mutate(
+    is_derived_hcp = is.na(course_handicap) & !is.na(tot_net) & !is.na(tot_gross),
+    course_handicap = dplyr::if_else(is_derived_hcp, as.integer(tot_net - tot_gross), course_handicap)
+  ) |>
+  dplyr::relocate(c(hole_handicap, handicap_stroke), .after = net) |>
+  dplyr::mutate(
+    is_gross_birdie       = dplyr::case_when(gross - par == -1 ~ TRUE, TRUE ~ FALSE),
+    is_gross_eagle_better = dplyr::case_when(gross - par < -1 ~ TRUE, TRUE ~ FALSE),
+    is_gross_par          = dplyr::case_when(gross - par == 0 ~ TRUE, TRUE ~ FALSE),
+    is_gross_bogey        = dplyr::case_when(gross - par == 1 ~ TRUE, TRUE ~ FALSE),
+    is_gross_bogey_worse  = dplyr::case_when(gross - par > 1 ~ TRUE, TRUE ~ FALSE)
+  ) |>
+  dplyr::arrange(is.na(course_handicap), date, course_name, player_name, hole) |>
+  dplyr::distinct(date, course_name, player_name, hole, tot_gross, .keep_all = TRUE) |>
+  dplyr::mutate(year = substr(date, 1, 4)) |>
+  dplyr::filter(!player_name %in% c("Net Score", "Gross Score")) |>
+  dplyr::group_by(player_name, year) |>
+  dplyr::mutate(
+    player_year_median_hcp = median(course_handicap, na.rm = TRUE),
+    player_year_n_rounds = dplyr::n_distinct(paste(date, course_name)[!is.na(course_handicap)])
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(
+    course_handicap_raw = course_handicap,
+    is_imputed_hcp = !is.na(course_handicap) & player_year_n_rounds >= 5 & abs(course_handicap - player_year_median_hcp) > 8,
+    is_filled_hcp = is.na(course_handicap) & player_year_n_rounds >= 5,
+    course_handicap = dplyr::case_when(
+      is_imputed_hcp | is_filled_hcp ~ round(player_year_median_hcp),
+      TRUE ~ course_handicap
+    )
+  ) |>
+  dplyr::select(-year, -player_year_median_hcp, -player_year_n_rounds) |>
   dplyr::group_by(player_name, date) |>
   dplyr::mutate(
     handicap_stroke = dplyr::case_when(
@@ -1250,38 +1396,43 @@ all_scores <- dplyr::bind_rows( filtered_scores
       course_handicap + hole_handicap > 18 & course_handicap > 0 ~ 1,
       TRUE ~ 0
     ),
-    # per-hole net table digits equal gross digits in the source PDFs --
-    # net must be computed from handicap_stroke, never trusted as parsed
     net_computed = handicap_stroke + gross,
     net = net_computed,
     OUT_net = dplyr::if_else(all(is.na(net_computed[c(1:9)])), NA_real_, sum(net_computed[c(1:9)], na.rm = T)),
     IN_net  = dplyr::if_else(all(is.na(net_computed[c(10:18)])), NA_real_, sum(net_computed[c(10:18)], na.rm = T)),
-    # tot_net falls back to the value already parsed from NET_total
-    # (real round total) when gross is missing for the whole round
     tot_net = dplyr::if_else(all(is.na(net_computed[c(1:18)])), dplyr::first(tot_net), sum(net_computed[c(1:18)], na.rm = T))
   ) |>
   dplyr::select(-net_computed) |>
   dplyr::ungroup() |>
-  dplyr::relocate(c(hole_handicap, handicap_stroke), .after = net) |>
   dplyr::mutate(
-    is_gross_birdie       = dplyr::case_when(gross - par == -1 ~ TRUE, TRUE ~ FALSE),
-    is_gross_eagle_better = dplyr::case_when(gross - par < -1 ~ TRUE, TRUE ~ FALSE),
-    is_gross_par          = dplyr::case_when(gross - par == 0 ~ TRUE, TRUE ~ FALSE),
-    is_gross_bogey        = dplyr::case_when(gross - par == 1 ~ TRUE, TRUE ~ FALSE),
-    is_gross_bogey_worse  = dplyr::case_when(gross - par > 1 ~ TRUE, TRUE ~ FALSE),
-    is_net_birdie         = dplyr::case_when(net - par == -1 ~ TRUE, TRUE ~ FALSE),
-    is_net_eagle_better   = dplyr::case_when(net - par < -1 ~ TRUE, TRUE ~ FALSE),
-    is_net_par            = dplyr::case_when(net - par == 0 ~ TRUE, TRUE ~ FALSE),
-    is_net_bogey          = dplyr::case_when(net - par == 1 ~ TRUE, TRUE ~ FALSE),
-    is_net_bogey_worse    = dplyr::case_when(net - par > 1 ~ TRUE, TRUE ~ FALSE)
-  ) |> 
-  dplyr::bind_rows(
-    dupes_scores
-  ) |> 
-  dplyr::distinct()
+    is_net_birdie       = dplyr::case_when(net - par == -1 ~ TRUE, TRUE ~ FALSE),
+    is_net_eagle_better = dplyr::case_when(net - par < -1 ~ TRUE, TRUE ~ FALSE),
+    is_net_par          = dplyr::case_when(net - par == 0 ~ TRUE, TRUE ~ FALSE),
+    is_net_bogey        = dplyr::case_when(net - par == 1 ~ TRUE, TRUE ~ FALSE),
+    is_net_bogey_worse  = dplyr::case_when(net - par > 1 ~ TRUE, TRUE ~ FALSE)
+  )
 
-# claude
+table(dplyr::count(all_scores, date, course_name, player_name)$n)
+
+all_scores |>
+  dplyr::group_by(date, course_name, player_name) |>
+  dplyr::filter(dplyr::n() > 18) |>
+  dplyr::ungroup() |>
+  dplyr::distinct(date, course_name, player_name, tot_gross, course_handicap) |>
+  dplyr::arrange(date, player_name) |>
+  print(n = Inf)
+
+setdiff(x = names(all_scores), y = DBI::dbListFields(conn = con, name = "rounds"))
+setdiff(x = DBI::dbListFields(conn = con, name = "rounds"), y = names(all_scores))
+
+DBI::dbGetQuery(con, "SELECT DISTINCT * FROM rounds LIMIT 1;")
+
+# claude; impute where course handicap is missing
 all_scores_imp <- all_scores |>
+  dplyr::mutate(
+    is_derived_hcp = is.na(course_handicap) & !is.na(tot_net) & !is.na(tot_gross),
+    course_handicap = dplyr::if_else(is_derived_hcp, as.integer(tot_net - tot_gross), course_handicap)
+  ) |>
   dplyr::arrange(is.na(course_handicap), date, course_name, player_name, hole) |>
   dplyr::distinct(date, course_name, player_name, hole, tot_gross, .keep_all = TRUE) |>
   dplyr::mutate(year = substr(date, 1, 4)) |>
@@ -1322,11 +1473,6 @@ all_scores_imp <- all_scores |>
     is_net_bogey_worse  = dplyr::case_when(net - par > 1 ~ TRUE, TRUE ~ FALSE)
   )
 
-all_scores_imp |> dplyr::filter(is_imputed_hcp) |> dplyr::distinct(date, course_name, player_name) |> nrow()
-
-all_scores_imp |> dplyr::distinct(date, course_name, player_name, course_handicap, tot_gross, tot_net) |> dplyr::filter(tot_net != tot_gross + course_handicap) |> nrow()
-
-all_scores_imp |> dplyr::count(date, course_name, player_name) |> dplyr::filter(n != 18) |> nrow()
 
 all_scores_imp |>
   dplyr::group_by(date, course_name, player_name) |>
@@ -1349,4 +1495,52 @@ all_scores_imp |>
   dplyr::mutate(rows_from_dupes = dplyr::coalesce(rows_from_dupes, 0L)) |>
   print(n = Inf)
 
+# fix remaining duplicates
+all_scores_imp |> 
+  dplyr::filter(
+    # !(date == '2020-05-03' & grepl(player_name, pattern = 'Tschudy') & tot_gross == 77) # Arne shot 82, not 77
+    # date == '2021-04-11' & grepl(player_name, pattern = 'Belobraydic') # Jordan shot 85, John shot 88; not both John (name override error)
+    # date == '2022-05-01' & grepl(player_name, pattern = 'Dmoh') # John shot 78, not 80
+    # date == '2022-05-01' & grepl(player_name, pattern = 'Belobraydic') # Jordan shot a 109, John shot an 89; not two John scores (name override error + ?)
+    # date == '2022-08-14' & grepl(player_name, pattern = 'Chris Johnson') # Chris shot 79, not 80
+    # date == '2022-10-02' & grepl(player_name, pattern = 'Belobraydic') # Jordan shot 84, John shot 85; not two John scores (name override error)
+    # date == '2023-02-19' & grepl(player_name, pattern = 'Belobraydic') # Jordan shot 87, John shot 93; not two John scores (name override error)
+    # date == '2023-03-19' & grepl(player_name, pattern = 'Valenzuela') # Alan shot 107, Jovany shot 91; not two Alan scores (name override error)
+    # date == '2023-04-02' & grepl(player_name, pattern = 'Belobraydic') # Jordan shot 79, John shot 89; not two John scores (name override error)
+    # date == '2023-09-24' & grepl(player_name, pattern = 'Belobraydic') # Jordan shot 89, John shot 85; not two John scores (name override error)
+    # date == '2024-08-11' & grepl(player_name, pattern = 'Plaga') # Gary shot 86, Ryan shot 83; not two Plaga scores (correction, + name override error?)
+    # date == '2024-10-13' & grepl(player_name, pattern = 'Belobraydic') # Jordan shot 74, John shot 82; not two John scores (name override error)
+    # date == '2024-11-03' & grepl(player_name, pattern = 'Mims') # Mims shot 72, not 73 (correction)
+    # date == '2024-12-29' & grepl(player_name, pattern = 'Santasiere') # Mike shot 75, Joe 85; not two Joe scores (name override error)
+    # date == '2025-08-17' & grepl(player_name, pattern = 'Bradford') # Carlton shot 86, Cooper shot 83; not two Carlton scores (correction + name override error)
+    # date == '2025-11-16' & grepl(player_name, pattern = 'Jeff Johnson') # Jeff shot 80, not 79 (correction)
+    # date == '2026-01-11' & grepl(player_name, pattern = 'Santas') # Mike shot 76, Joe shot 89 (name override error)
+  ) |> dplyr::distinct(player_name, tot_gross)
+
+all_scores_imp_surname <- all_scores_imp |> 
+  dplyr::mutate(
+    player_name = dplyr::case_when(
+      player_name == 'John Belobraydic' & date == '2021-04-11' & tot_gross == 85 ~ 'Jordan Belobraydic',
+      player_name == 'John Belobraydic' & date == '2022-05-01' & tot_gross == 109 ~ 'Jordan Belobraydic',
+      player_name == 'John Belobraydic' & date == '2022-10-02' & tot_gross == 84 ~ 'Jordan Belobraydic',
+      player_name == 'John Belobraydic' & date == '2023-02-19' & tot_gross == 87 ~ 'Jordan Belobraydic',
+      player_name == 'John Belobraydic' & date == '2023-04-02' & tot_gross == 79 ~ 'Jordan Belobraydic',
+      player_name == 'John Belobraydic' & date == '2023-09-24' & tot_gross == 89 ~ 'Jordan Belobraydic',
+      player_name == 'John Belobraydic' & date == '2024-10-13' & tot_gross == 74 ~ 'Jordan Belobraydic',
+      player_name == 'Joe Santasiere' & date == '2024-12-29' & tot_gross == 75 ~ 'Michael Santasiere',
+      player_name == 'Joe Santasiere' & date == '2026-01-11' & tot_gross == 76 ~ 'Michael Santasiere',
+      player_name == 'Alan Valenzuela' & date == '2023-03-19' & tot_gross == 91 ~ 'Jovany Valenzuela',
+      TRUE ~ player_name
+    )
+  )
+
+# find and fix half-rounds
+all_scores_imp_surname_corr |> 
+  dplyr::distinct(
+    date, course_name, player_name, course_handicap, tot_gross, tot_net
+  ) |> 
+  dplyr::filter(
+    tot_gross < 58
+  ) |> 
+  print(n = Inf)
 
