@@ -1412,89 +1412,6 @@ all_scores <- dplyr::bind_rows( filtered_scores
     is_net_bogey_worse  = dplyr::case_when(net - par > 1 ~ TRUE, TRUE ~ FALSE)
   )
 
-table(dplyr::count(all_scores, date, course_name, player_name)$n)
-
-all_scores |>
-  dplyr::group_by(date, course_name, player_name) |>
-  dplyr::filter(dplyr::n() > 18) |>
-  dplyr::ungroup() |>
-  dplyr::distinct(date, course_name, player_name, tot_gross, course_handicap) |>
-  dplyr::arrange(date, player_name) |>
-  print(n = Inf)
-
-setdiff(x = names(all_scores), y = DBI::dbListFields(conn = con, name = "rounds"))
-setdiff(x = DBI::dbListFields(conn = con, name = "rounds"), y = names(all_scores))
-
-DBI::dbGetQuery(con, "SELECT DISTINCT * FROM rounds LIMIT 1;")
-
-# claude; impute where course handicap is missing
-all_scores_imp <- all_scores |>
-  dplyr::mutate(
-    is_derived_hcp = is.na(course_handicap) & !is.na(tot_net) & !is.na(tot_gross),
-    course_handicap = dplyr::if_else(is_derived_hcp, as.integer(tot_net - tot_gross), course_handicap)
-  ) |>
-  dplyr::arrange(is.na(course_handicap), date, course_name, player_name, hole) |>
-  dplyr::distinct(date, course_name, player_name, hole, tot_gross, .keep_all = TRUE) |>
-  dplyr::mutate(year = substr(date, 1, 4)) |>
-  dplyr::group_by(player_name, year) |>
-  dplyr::mutate(
-    player_year_median_hcp = median(course_handicap, na.rm = TRUE),
-    player_year_n_rounds = dplyr::n_distinct(paste(date, course_name)[!is.na(course_handicap)])
-  ) |>
-  dplyr::ungroup() |>
-  dplyr::mutate(
-    course_handicap_raw = course_handicap,
-    is_imputed_hcp = !is.na(course_handicap) & player_year_n_rounds >= 5 & abs(course_handicap - player_year_median_hcp) > 8,
-    course_handicap = dplyr::if_else(is_imputed_hcp, round(player_year_median_hcp), course_handicap)
-  ) |>
-  dplyr::select(-year, -player_year_median_hcp, -player_year_n_rounds) |>
-  dplyr::group_by(player_name, date) |>
-  dplyr::mutate(
-    handicap_stroke = dplyr::case_when(
-      is.na(course_handicap) ~ NA_real_,
-      between(course_handicap + hole_handicap, -17, 0) ~ -1,
-      course_handicap + hole_handicap <= -18 ~ -2,
-      course_handicap + hole_handicap > 18 & course_handicap > 0 ~ 1,
-      TRUE ~ 0
-    ),
-    net_computed = handicap_stroke + gross,
-    net = net_computed,
-    OUT_net = dplyr::if_else(all(is.na(net_computed[c(1:9)])), NA_real_, sum(net_computed[c(1:9)], na.rm = T)),
-    IN_net  = dplyr::if_else(all(is.na(net_computed[c(10:18)])), NA_real_, sum(net_computed[c(10:18)], na.rm = T)),
-    tot_net = dplyr::if_else(all(is.na(net_computed[c(1:18)])), dplyr::first(tot_net), sum(net_computed[c(1:18)], na.rm = T))
-  ) |>
-  dplyr::select(-net_computed) |>
-  dplyr::ungroup() |>
-  dplyr::mutate(
-    is_net_birdie       = dplyr::case_when(net - par == -1 ~ TRUE, TRUE ~ FALSE),
-    is_net_eagle_better = dplyr::case_when(net - par < -1 ~ TRUE, TRUE ~ FALSE),
-    is_net_par          = dplyr::case_when(net - par == 0 ~ TRUE, TRUE ~ FALSE),
-    is_net_bogey        = dplyr::case_when(net - par == 1 ~ TRUE, TRUE ~ FALSE),
-    is_net_bogey_worse  = dplyr::case_when(net - par > 1 ~ TRUE, TRUE ~ FALSE)
-  )
-
-
-all_scores_imp |>
-  dplyr::group_by(date, course_name, player_name) |>
-  dplyr::filter(dplyr::n() != 18) |>
-  dplyr::summarize(
-    rows = dplyr::n(),
-    n_tot_gross = dplyr::n_distinct(tot_gross),
-    n_hcp = dplyr::n_distinct(course_handicap),
-    .groups = "drop"
-  ) |>
-  print(n = Inf)
-
-all_scores_imp |>
-  dplyr::count(date, course_name, player_name, name = "rows_total") |>
-  dplyr::filter(rows_total != 18) |>
-  dplyr::left_join(
-    dupes_scores |> dplyr::count(date, course_name, player_name, name = "rows_from_dupes"),
-    by = c("date", "course_name", "player_name")
-  ) |>
-  dplyr::mutate(rows_from_dupes = dplyr::coalesce(rows_from_dupes, 0L)) |>
-  print(n = Inf)
-
 # fix remaining duplicates
 all_scores_imp |> 
   dplyr::filter(
@@ -1534,13 +1451,38 @@ all_scores_imp_surname <- all_scores_imp |>
     )
   )
 
-# find and fix half-rounds
-all_scores_imp_surname_corr |> 
-  dplyr::distinct(
-    date, course_name, player_name, course_handicap, tot_gross, tot_net
-  ) |> 
-  dplyr::filter(
-    tot_gross < 58
-  ) |> 
-  print(n = Inf)
+RMC_players <- all_scores |> 
+  tidyr::separate(player_name, into = c("first_name", "last_name"), sep = '\\s', remove = F) |>
+  dplyr::filter(!grepl(player_name, pattern = 'Larsen')) |>
+  dplyr::arrange(last_name, date) |> 
+  dplyr::distinct(player_name) |> 
+  dplyr::mutate(player_id = dplyr::row_number() + 1) |> 
+  dplyr::relocate(player_id, .before = 1)
 
+RMC_players <- all_scores |>
+  dplyr::filter(!grepl(x = player_name, pattern = 'Larsen')) |>
+  dplyr::distinct(player_name) |>
+  dplyr::mutate(
+    name_clean = stringr::str_squish(gsub(x = player_name, pattern = "\\s+(Jr|Sr|II|III|IV)\\.?$", replacement = "")),
+    last_name = dplyr::case_when(
+      player_name == "Otilio Blanco Padilla" ~ "Blanco Padilla",
+      TRUE ~ sub(x = name_clean, pattern = "^.*\\s", replacement = "")
+    ),
+    first_name = dplyr::case_when(
+      player_name == "Otilio Blanco Padilla" ~ "Otilio",
+      name_clean == last_name ~ NA_character_,
+      TRUE ~ sub(x = name_clean, pattern = "\\s+\\S+$", replacement = "")
+    )
+  ) |>
+  dplyr::arrange(last_name, first_name, player_name) |>
+  dplyr::mutate(player_id = dplyr::row_number() + 1) |>
+  dplyr::select(player_id, player_name, first_name, last_name)
+
+all_scores_load <- all_scores |>
+  dplyr::select(-par, -course_handicap_raw, -is_derived_hcp, -is_imputed_hcp, -is_filled_hcp) |>
+  dplyr::inner_join(
+    dplyr::select(RMC_players, player_id, player_name),
+    by = "player_name"
+  ) |>
+  dplyr::relocate(player_id, .before = 1) |>
+  dplyr::mutate(course_handicap = -course_handicap)
