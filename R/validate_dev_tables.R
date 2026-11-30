@@ -99,14 +99,14 @@ validate_dev_tables <- function(db_path = NULL) {
       messages[["dev_rounds"]] <- "Contains impossible gross scores (<40 or >200)."
     }
     
-    if (all(c("GHIN", "date", "course_name", "hole") %in% names(rounds))) {
+    if (all(c("player_id", "date", "course_name", "hole") %in% names(rounds))) {
       dupes <- rounds |>
-        dplyr::count(.data$GHIN, .data$date, .data$course_name, .data$hole) |>
+        dplyr::count(.data$player_id, .data$date, .data$course_name, .data$hole) |>
         dplyr::filter(n > 1)
       
       if (nrow(dupes) > 0) {
         results[["dev_rounds"]]  <- FALSE
-        messages[["dev_rounds"]] <- "Duplicate rounds detected (GHIN, date, course_name, hole)."
+        messages[["dev_rounds"]] <- "Duplicate rounds detected (player_id, date, course_name, hole)."
       }
     }
   }
@@ -115,14 +115,14 @@ validate_dev_tables <- function(db_path = NULL) {
   if (results[["dev_players"]]) {
     players <- DBI::dbReadTable(con, "dev_players")
     
-    if (all(c("GHIN", "date") %in% names(players))) {
+    if (all(c("player_id", "date") %in% names(players))) {
       dupes <- players |>
-        dplyr::count(.data$GHIN, .data$date) |>
+        dplyr::count(.data$player_id, .data$date) |>
         dplyr::filter(n > 1)
       
       if (nrow(dupes) > 0) {
         results[["dev_players"]]  <- FALSE
-        messages[["dev_players"]] <- "Duplicate players detected (GHIN, date)."
+        messages[["dev_players"]] <- "Duplicate players detected (player_id, date)."
       }
     }
   }
