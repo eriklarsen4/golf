@@ -455,7 +455,7 @@ stats::predict(object = gross_lmer, newdata = new_df, allow.new.levels = T) |>
   round(., 0)
 ```
 
-    ## [1] 83
+    ## [1] 80
 
 #### Plot the Model
 
